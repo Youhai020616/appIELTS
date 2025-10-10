@@ -12,8 +12,10 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack } from "expo-router";
-import { Send, Bot, User, AlertCircle } from "lucide-react-native";
+import { Send, Bot, User, AlertCircle, Sparkles } from "lucide-react-native";
+import { LinearGradient } from "expo-linear-gradient";
 import Colors from "@/constants/colors";
+import GlassCard from "@/components/GlassCard";
 import {
   sendChatMessageStream,
   type Message as AIMessage,
@@ -31,17 +33,18 @@ export default function TutorScreen() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [streamingMessage, setStreamingMessage] = useState<string>("");
   const scrollViewRef = useRef<ScrollView>(null);
   const insets = useSafeAreaInsets();
 
   // 自动滚动到底部
   useEffect(() => {
-    if (scrollViewRef.current && messages.length > 0) {
+    if (scrollViewRef.current && (messages.length > 0 || streamingMessage)) {
       setTimeout(() => {
         scrollViewRef.current?.scrollToEnd({ animated: true });
       }, 100);
     }
-  }, [messages]);
+  }, [messages, streamingMessage]);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
@@ -53,39 +56,38 @@ export default function TutorScreen() {
       timestamp: Date.now(),
     };
 
+    // 添加用户消息
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setError(null);
     setIsLoading(true);
-
-    const assistantMessageId = (Date.now() + 1).toString();
-    const assistantMessage: ChatMessage = {
-      id: assistantMessageId,
-      role: "assistant",
-      content: "",
-      timestamp: Date.now(),
-    };
-
-    setMessages((prev) => [...prev, assistantMessage]);
+    setStreamingMessage("");
 
     try {
+      // 准备发送给 AI 的消息历史
       const aiMessages: AIMessage[] = [...messages, userMessage].map((msg) => ({
         role: msg.role,
         content: msg.content,
       }));
 
-      await sendChatMessageStream(
-        aiMessages,
-        (chunk: string) => {
-          setMessages((prev) =>
-            prev.map((msg) =>
-              msg.id === assistantMessageId
-                ? { ...msg, content: msg.content + chunk }
-                : msg
-            )
-          );
-        }
-      );
+      let fullResponse = "";
+
+      // 使用流式 API
+      await sendChatMessageStream(aiMessages, (chunk: string) => {
+        fullResponse += chunk;
+        setStreamingMessage(fullResponse);
+      });
+
+      // 流式响应完成后，添加完整的 AI 回复
+      const assistantMessage: ChatMessage = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: fullResponse,
+        timestamp: Date.now(),
+      };
+
+      setMessages((prev) => [...prev, assistantMessage]);
+      setStreamingMessage("");
     } catch (err) {
       console.error("Chat error:", err);
       setError(
@@ -93,7 +95,6 @@ export default function TutorScreen() {
           ? err.message
           : "Failed to get AI response. Please try again.",
       );
-      setMessages((prev) => prev.filter((msg) => msg.id !== assistantMessageId));
     } finally {
       setIsLoading(false);
     }
@@ -108,174 +109,264 @@ export default function TutorScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ title: "AI Tutor" }} />
-      <KeyboardAvoidingView
-        style={styles.keyboardView}
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
-      >
-        <ScrollView
-          ref={scrollViewRef}
-          style={styles.messagesContainer}
-          contentContainerStyle={[
-            styles.messagesContent,
-            { paddingTop: insets.top },
-          ]}
-          showsVerticalScrollIndicator={false}
+    <LinearGradient
+      colors={Colors.gradients.purple}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.gradient}
+    >
+      <View style={styles.container}>
+        <Stack.Screen
+          options={{
+            title: "AI Tutor",
+            headerTransparent: true,
+            headerBlurEffect: "light",
+          }}
+        />
+        <KeyboardAvoidingView
+          style={styles.keyboardView}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          keyboardVerticalOffset={Platform.OS === "ios" ? 90 : 0}
         >
-          {messages.length === 0 && !isLoading && (
-            <View style={styles.emptyState}>
-              <Bot color={Colors.black} size={40} strokeWidth={1.5} />
-              <Text style={styles.emptyTitle}>AI Tutor</Text>
-              <Text style={styles.emptySubtitle}>
-                Ask me anything about IELTS preparation
-              </Text>
-              <View style={styles.suggestions}>
-                <TouchableOpacity
-                  style={styles.suggestionChip}
-                  onPress={() =>
-                    handleSuggestionPress(
-                      "Generate a listening practice for Part 2",
-                    )
-                  }
-                >
-                  <Text style={styles.suggestionText}>Listening practice</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.suggestionChip}
-                  onPress={() =>
-                    handleSuggestionPress(
-                      "Create a personalized study plan for me",
-                    )
-                  }
-                >
-                  <Text style={styles.suggestionText}>Study plan</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.suggestionChip}
-                  onPress={() =>
-                    handleSuggestionPress(
-                      "Give me vocabulary for technology topic",
-                    )
-                  }
-                >
-                  <Text style={styles.suggestionText}>Vocabulary tips</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.suggestionChip}
-                  onPress={() =>
-                    handleSuggestionPress(
-                      "How can I improve my writing Task 2?",
-                    )
-                  }
-                >
-                  <Text style={styles.suggestionText}>Writing strategies</Text>
-                </TouchableOpacity>
+          <ScrollView
+            ref={scrollViewRef}
+            style={styles.messagesContainer}
+            contentContainerStyle={[
+              styles.messagesContent,
+              { paddingTop: insets.top + 60 },
+            ]}
+            showsVerticalScrollIndicator={false}
+          >
+            {messages.length === 0 && !isLoading && (
+              <View style={styles.emptyState}>
+                <View style={styles.iconContainer}>
+                  <Sparkles
+                    color={Colors.gradients.primary[0]}
+                    size={48}
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.emptyTitle}>AI Tutor</Text>
+                <Text style={styles.emptySubtitle}>
+                  Your personal IELTS preparation assistant
+                </Text>
+                <View style={styles.suggestions}>
+                  <GlassCard style={styles.suggestionCard}>
+                    <TouchableOpacity
+                      style={styles.suggestionChip}
+                      onPress={() =>
+                        handleSuggestionPress(
+                          "Generate a listening practice for Part 2",
+                        )
+                      }
+                    >
+                      <Text style={styles.suggestionText}>
+                        🎧 Listening practice
+                      </Text>
+                    </TouchableOpacity>
+                  </GlassCard>
+                  <GlassCard style={styles.suggestionCard}>
+                    <TouchableOpacity
+                      style={styles.suggestionChip}
+                      onPress={() =>
+                        handleSuggestionPress(
+                          "Create a personalized study plan for me",
+                        )
+                      }
+                    >
+                      <Text style={styles.suggestionText}>📚 Study plan</Text>
+                    </TouchableOpacity>
+                  </GlassCard>
+                  <GlassCard style={styles.suggestionCard}>
+                    <TouchableOpacity
+                      style={styles.suggestionChip}
+                      onPress={() =>
+                        handleSuggestionPress(
+                          "Give me vocabulary for technology topic",
+                        )
+                      }
+                    >
+                      <Text style={styles.suggestionText}>
+                        💡 Vocabulary tips
+                      </Text>
+                    </TouchableOpacity>
+                  </GlassCard>
+                  <GlassCard style={styles.suggestionCard}>
+                    <TouchableOpacity
+                      style={styles.suggestionChip}
+                      onPress={() =>
+                        handleSuggestionPress(
+                          "How can I improve my writing Task 2?",
+                        )
+                      }
+                    >
+                      <Text style={styles.suggestionText}>
+                        ✍️ Writing strategies
+                      </Text>
+                    </TouchableOpacity>
+                  </GlassCard>
+                </View>
               </View>
-            </View>
-          )}
+            )}
 
-          {messages.map((message) => (
-            <View
-              key={message.id}
-              style={[
-                styles.messageRow,
-                message.role === "user" ? styles.userRow : styles.assistantRow,
-              ]}
-            >
-              <View style={styles.messageIcon}>
-                {message.role === "user" ? (
-                  <User color={Colors.black} size={16} strokeWidth={1.5} />
-                ) : (
-                  <Bot color={Colors.black} size={16} strokeWidth={1.5} />
-                )}
-              </View>
+            {messages.map((message) => (
               <View
+                key={message.id}
                 style={[
-                  styles.messageBubble,
+                  styles.messageRow,
                   message.role === "user"
-                    ? styles.userBubble
-                    : styles.assistantBubble,
+                    ? styles.userRow
+                    : styles.assistantRow,
                 ]}
               >
-                <Text
+                <View style={styles.messageIcon}>
+                  {message.role === "user" ? (
+                    <View style={styles.userIconContainer}>
+                      <User color={Colors.white} size={16} strokeWidth={1.5} />
+                    </View>
+                  ) : (
+                    <View style={styles.botIconContainer}>
+                      <Bot color={Colors.white} size={16} strokeWidth={1.5} />
+                    </View>
+                  )}
+                </View>
+                <GlassCard
                   style={[
-                    styles.messageText,
+                    styles.messageBubble,
                     message.role === "user"
-                      ? styles.userText
-                      : styles.assistantText,
+                      ? styles.userBubble
+                      : styles.assistantBubble,
                   ]}
+                  intensity={30}
+                  borderRadius={20}
+                  padding={16}
                 >
-                  {message.content}
-                </Text>
+                  <Text
+                    style={[
+                      styles.messageText,
+                      message.role === "user"
+                        ? styles.userText
+                        : styles.assistantText,
+                    ]}
+                  >
+                    {message.content}
+                  </Text>
+                </GlassCard>
               </View>
-            </View>
-          ))}
+            ))}
 
-          {isLoading && (
-            <View style={[styles.messageRow, styles.assistantRow]}>
-              <View style={styles.messageIcon}>
-                <Bot color={Colors.black} size={16} strokeWidth={1.5} />
+            {streamingMessage && (
+              <View style={[styles.messageRow, styles.assistantRow]}>
+                <View style={styles.messageIcon}>
+                  <View style={styles.botIconContainer}>
+                    <Bot color={Colors.white} size={16} strokeWidth={1.5} />
+                  </View>
+                </View>
+                <GlassCard
+                  style={[styles.messageBubble, styles.assistantBubble]}
+                  intensity={30}
+                  borderRadius={20}
+                  padding={16}
+                >
+                  <Text style={styles.assistantText}>{streamingMessage}</Text>
+                  <View style={styles.typingIndicator}>
+                    <View style={[styles.dot, styles.dot1]} />
+                    <View style={[styles.dot, styles.dot2]} />
+                    <View style={[styles.dot, styles.dot3]} />
+                  </View>
+                </GlassCard>
               </View>
-              <View style={[styles.messageBubble, styles.assistantBubble]}>
-                <ActivityIndicator size="small" color={Colors.black} />
+            )}
+
+            {isLoading && !streamingMessage && (
+              <View style={[styles.messageRow, styles.assistantRow]}>
+                <View style={styles.messageIcon}>
+                  <View style={styles.botIconContainer}>
+                    <Bot color={Colors.white} size={16} strokeWidth={1.5} />
+                  </View>
+                </View>
+                <GlassCard
+                  style={[styles.messageBubble, styles.assistantBubble]}
+                  intensity={30}
+                  borderRadius={20}
+                  padding={16}
+                >
+                  <ActivityIndicator size="small" color={Colors.black} />
+                </GlassCard>
               </View>
-            </View>
-          )}
-        </ScrollView>
+            )}
+          </ScrollView>
 
-        {error && (
-          <View style={styles.errorContainer}>
-            <AlertCircle color={Colors.error} size={16} strokeWidth={1.5} />
-            <Text style={styles.errorText}>{error}</Text>
-            <TouchableOpacity onPress={clearError} style={styles.errorClose}>
-              <Text style={styles.errorCloseText}>✕</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-
-        <View style={styles.inputContainer}>
-          <View style={styles.inputWrapper}>
-            <TextInput
-              style={styles.input}
-              value={input}
-              onChangeText={setInput}
-              placeholder="Ask your AI tutor..."
-              placeholderTextColor={Colors.text.tertiary}
-              multiline
-              maxLength={1000}
-              editable={!isLoading}
-            />
-            <TouchableOpacity
-              style={[
-                styles.sendButton,
-                (!input.trim() || isLoading) && styles.sendButtonDisabled,
-              ]}
-              onPress={handleSend}
-              disabled={!input.trim() || isLoading}
+          {error && (
+            <GlassCard
+              style={styles.errorContainer}
+              intensity={40}
+              borderRadius={12}
             >
-              {isLoading ? (
-                <ActivityIndicator size="small" color={Colors.white} />
-              ) : (
-                <Send
-                  color={input.trim() ? Colors.white : Colors.text.tertiary}
-                  size={18}
-                  strokeWidth={1.5}
-                />
-              )}
-            </TouchableOpacity>
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </View>
+              <View style={styles.errorContent}>
+                <AlertCircle color={Colors.error} size={16} strokeWidth={1.5} />
+                <Text style={styles.errorText}>{error}</Text>
+                <TouchableOpacity
+                  onPress={clearError}
+                  style={styles.errorClose}
+                >
+                  <Text style={styles.errorCloseText}>✕</Text>
+                </TouchableOpacity>
+              </View>
+            </GlassCard>
+          )}
+
+          <GlassCard
+            style={styles.inputContainer}
+            intensity={40}
+            borderRadius={24}
+          >
+            <View style={styles.inputWrapper}>
+              <TextInput
+                style={styles.input}
+                value={input}
+                onChangeText={setInput}
+                placeholder="Ask your AI tutor..."
+                placeholderTextColor={Colors.text.tertiary}
+                multiline
+                maxLength={1000}
+                editable={!isLoading}
+              />
+              <TouchableOpacity
+                style={[
+                  styles.sendButton,
+                  (!input.trim() || isLoading) && styles.sendButtonDisabled,
+                ]}
+                onPress={handleSend}
+                disabled={!input.trim() || isLoading}
+              >
+                {isLoading ? (
+                  <ActivityIndicator size="small" color={Colors.white} />
+                ) : (
+                  <LinearGradient
+                    colors={Colors.gradients.primary}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.sendButtonGradient}
+                  >
+                    <Send color={Colors.white} size={18} strokeWidth={1.5} />
+                  </LinearGradient>
+                )}
+              </TouchableOpacity>
+            </View>
+          </GlassCard>
+        </KeyboardAvoidingView>
+      </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: Colors.white,
   },
   keyboardView: {
     flex: 1,
@@ -284,7 +375,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   messagesContent: {
-    padding: 24,
+    padding: 20,
     flexGrow: 1,
   },
   emptyState: {
@@ -292,40 +383,53 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     paddingHorizontal: 24,
-    gap: 16,
+    gap: 20,
+  },
+  iconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Colors.white,
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.1,
+    shadowRadius: 12,
+    elevation: 5,
   },
   emptyTitle: {
-    fontSize: 24,
-    fontWeight: "400" as const,
+    fontSize: 28,
+    fontWeight: "600" as const,
     color: Colors.black,
     textAlign: "center",
     letterSpacing: -0.5,
   },
   emptySubtitle: {
-    fontSize: 14,
-    color: Colors.text.tertiary,
+    fontSize: 15,
+    color: Colors.text.secondary,
     textAlign: "center",
-    marginBottom: 24,
+    marginBottom: 20,
   },
   suggestions: {
     gap: 12,
     width: "100%",
   },
+  suggestionCard: {
+    width: "100%",
+  },
   suggestionChip: {
-    backgroundColor: Colors.surface,
-    paddingVertical: 16,
-    paddingHorizontal: 20,
-    borderRadius: 8,
+    paddingVertical: 4,
   },
   suggestionText: {
-    fontSize: 13,
+    fontSize: 15,
     color: Colors.black,
-    fontWeight: "400" as const,
+    fontWeight: "500" as const,
     textAlign: "center",
   },
   messageRow: {
     flexDirection: "row",
-    marginBottom: 24,
+    marginBottom: 16,
     alignItems: "flex-start",
     gap: 12,
   },
@@ -336,26 +440,40 @@ const styles = StyleSheet.create({
     justifyContent: "flex-start",
   },
   messageIcon: {
-    width: 24,
-    height: 24,
+    width: 32,
+    height: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  userIconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Colors.gradients.primary[0],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  botIconContainer: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: Colors.gradients.ocean[0],
     alignItems: "center",
     justifyContent: "center",
   },
   messageBubble: {
-    maxWidth: "80%",
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    maxWidth: "75%",
   },
   userBubble: {
-    backgroundColor: Colors.surface,
+    alignSelf: "flex-end",
   },
   assistantBubble: {
-    backgroundColor: Colors.gray[100],
+    alignSelf: "flex-start",
   },
   messageText: {
-    fontSize: 14,
-    lineHeight: 20,
+    fontSize: 15,
+    lineHeight: 22,
   },
   userText: {
     color: Colors.black,
@@ -363,63 +481,78 @@ const styles = StyleSheet.create({
   assistantText: {
     color: Colors.black,
   },
+  typingIndicator: {
+    flexDirection: "row",
+    gap: 4,
+    marginTop: 8,
+  },
+  dot: {
+    width: 6,
+    height: 6,
+    borderRadius: 3,
+    backgroundColor: Colors.text.tertiary,
+  },
+  dot1: {
+    opacity: 0.4,
+  },
+  dot2: {
+    opacity: 0.6,
+  },
+  dot3: {
+    opacity: 0.8,
+  },
   errorContainer: {
+    marginHorizontal: 20,
+    marginBottom: 12,
+  },
+  errorContent: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: Colors.error + "10",
-    borderLeftWidth: 3,
-    borderLeftColor: Colors.error,
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    marginHorizontal: 24,
-    marginBottom: 8,
     gap: 12,
   },
   errorText: {
     flex: 1,
     fontSize: 13,
     color: Colors.error,
+    fontWeight: "500" as const,
   },
   errorClose: {
     padding: 4,
   },
   errorCloseText: {
-    fontSize: 16,
+    fontSize: 18,
     color: Colors.error,
     fontWeight: "600" as const,
   },
   inputContainer: {
-    paddingHorizontal: 24,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: Colors.border,
-    backgroundColor: Colors.white,
+    marginHorizontal: 20,
+    marginBottom: 20,
   },
   inputWrapper: {
     flexDirection: "row",
     alignItems: "flex-end",
-    backgroundColor: Colors.surface,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
     gap: 12,
   },
   input: {
     flex: 1,
-    fontSize: 14,
+    fontSize: 15,
     color: Colors.black,
     maxHeight: 100,
     paddingVertical: 8,
   },
   sendButton: {
-    width: 32,
-    height: 32,
-    backgroundColor: Colors.black,
-    borderRadius: 16,
-    alignItems: "center",
-    justifyContent: "center",
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    overflow: "hidden",
   },
   sendButtonDisabled: {
-    backgroundColor: Colors.gray[200],
+    opacity: 0.5,
+  },
+  sendButtonGradient: {
+    width: "100%",
+    height: "100%",
+    alignItems: "center",
+    justifyContent: "center",
   },
 });

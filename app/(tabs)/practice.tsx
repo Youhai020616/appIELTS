@@ -1,13 +1,14 @@
-import React from 'react';
+import React from "react";
 import {
   View,
   Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Stack, useRouter } from 'expo-router';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Stack, useRouter } from "expo-router";
+import { LinearGradient } from "expo-linear-gradient";
 import {
   Headphones,
   BookOpen,
@@ -16,26 +17,31 @@ import {
   ArrowRight,
   BookMarked,
   Target,
-} from 'lucide-react-native';
-import Colors from '@/constants/colors';
-import { SKILL_NAMES, SKILL_DESCRIPTIONS, SkillType } from '@/constants/ielts';
+} from "lucide-react-native";
+import Colors from "@/constants/colors";
+import GlassCard from "@/components/GlassCard";
+import { SKILL_NAMES, SKILL_DESCRIPTIONS, SkillType } from "@/constants/ielts";
 
 const SKILL_CONFIGS = [
   {
-    type: 'listening' as SkillType,
+    type: "listening" as SkillType,
     icon: Headphones,
+    gradient: Colors.gradients.ocean,
   },
   {
-    type: 'reading' as SkillType,
+    type: "reading" as SkillType,
     icon: BookOpen,
+    gradient: Colors.gradients.soft,
   },
   {
-    type: 'writing' as SkillType,
+    type: "writing" as SkillType,
     icon: PenTool,
+    gradient: Colors.gradients.sunset,
   },
   {
-    type: 'speaking' as SkillType,
+    type: "speaking" as SkillType,
     icon: Mic,
+    gradient: Colors.gradients.primary,
   },
 ];
 
@@ -44,90 +50,154 @@ export default function PracticeScreen() {
   const router = useRouter();
 
   return (
-    <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Practice' }} />
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <Text style={styles.title}>Practice</Text>
-        </View>
+    <LinearGradient
+      colors={Colors.gradients.purple}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.gradient}
+    >
+      <View style={styles.container}>
+        <Stack.Screen
+          options={{
+            title: "Practice",
+            headerTransparent: true,
+            headerBlurEffect: "light",
+          }}
+        />
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={[
+            styles.scrollContent,
+            { paddingTop: insets.top + 60 },
+          ]}
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.header}>
+            <Text style={styles.title}>Practice</Text>
+            <Text style={styles.subtitle}>Choose a skill to improve</Text>
+          </View>
 
-        <View style={styles.skillsGrid}>
-          {SKILL_CONFIGS.map((skill) => {
-            const Icon = skill.icon;
-            return (
+          <View style={styles.skillsGrid}>
+            {SKILL_CONFIGS.map((skill) => {
+              const Icon = skill.icon;
+              return (
+                <TouchableOpacity
+                  key={skill.type}
+                  onPress={() => {
+                    if (skill.type === "reading") {
+                      router.push("/reading" as any);
+                    } else {
+                      console.log(`Navigate to ${skill.type}`);
+                    }
+                  }}
+                >
+                  <GlassCard
+                    style={styles.skillCard}
+                    intensity={30}
+                    borderRadius={24}
+                  >
+                    <View style={styles.skillHeader}>
+                      <LinearGradient
+                        colors={skill.gradient}
+                        start={{ x: 0, y: 0 }}
+                        end={{ x: 1, y: 1 }}
+                        style={styles.skillIconContainer}
+                      >
+                        <Icon
+                          color={Colors.white}
+                          size={28}
+                          strokeWidth={1.5}
+                        />
+                      </LinearGradient>
+                      <Text style={styles.skillTitle}>
+                        {SKILL_NAMES[skill.type]}
+                      </Text>
+                    </View>
+                    <Text style={styles.skillDescription}>
+                      {SKILL_DESCRIPTIONS[skill.type]}
+                    </Text>
+                    <View style={styles.skillFooter}>
+                      <View style={styles.startButton}>
+                        <Text style={styles.startButtonText}>
+                          Start Practice
+                        </Text>
+                        <ArrowRight
+                          color={Colors.black}
+                          size={16}
+                          strokeWidth={1.5}
+                        />
+                      </View>
+                    </View>
+                  </GlassCard>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+
+          <View style={styles.quickActions}>
+            <Text style={styles.sectionTitle}>Quick Actions</Text>
+            <View style={styles.actionsGrid}>
               <TouchableOpacity
-                key={skill.type}
-                style={styles.skillCard}
-                onPress={() => {
-                  if (skill.type === 'reading') {
-                    router.push('/reading' as any);
-                  } else {
-                    console.log(`Navigate to ${skill.type}`);
-                  }
-                }}
+                style={styles.actionWrapper}
+                onPress={() => console.log("Vocabulary")}
               >
-                <View style={styles.skillHeader}>
-                  <Icon color={Colors.black} size={24} strokeWidth={1.5} />
-                  <Text style={styles.skillTitle}>{SKILL_NAMES[skill.type]}</Text>
-                </View>
-                <Text style={styles.skillDescription}>
-                  {SKILL_DESCRIPTIONS[skill.type]}
-                </Text>
-                <View style={styles.skillFooter}>
-                  <ArrowRight color={Colors.black} size={18} strokeWidth={1.5} />
-                </View>
+                <GlassCard
+                  style={styles.actionCard}
+                  intensity={30}
+                  borderRadius={20}
+                >
+                  <LinearGradient
+                    colors={Colors.gradients.blue}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.actionIconContainer}
+                  >
+                    <BookMarked
+                      color={Colors.white}
+                      size={24}
+                      strokeWidth={1.5}
+                    />
+                  </LinearGradient>
+                  <Text style={styles.actionTitle}>Vocabulary</Text>
+                  <Text style={styles.actionSubtitle}>Themed lists</Text>
+                </GlassCard>
               </TouchableOpacity>
-            );
-          })}
-        </View>
 
-        <View style={styles.quickActions}>
-          <Text style={styles.sectionTitle}>Quick Actions</Text>
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => console.log('Vocabulary')}
-          >
-            <View style={styles.actionLeft}>
-              <BookMarked color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.actionInfo}>
-                <Text style={styles.actionTitle}>Vocabulary Builder</Text>
-                <Text style={styles.actionSubtitle}>
-                  Themed word lists
-                </Text>
-              </View>
+              <TouchableOpacity
+                style={styles.actionWrapper}
+                onPress={() => console.log("Mock test")}
+              >
+                <GlassCard
+                  style={styles.actionCard}
+                  intensity={30}
+                  borderRadius={20}
+                >
+                  <LinearGradient
+                    colors={Colors.gradients.sunset}
+                    start={{ x: 0, y: 0 }}
+                    end={{ x: 1, y: 1 }}
+                    style={styles.actionIconContainer}
+                  >
+                    <Target color={Colors.white} size={24} strokeWidth={1.5} />
+                  </LinearGradient>
+                  <Text style={styles.actionTitle}>Mock Test</Text>
+                  <Text style={styles.actionSubtitle}>Full exam</Text>
+                </GlassCard>
+              </TouchableOpacity>
             </View>
-            <ArrowRight color={Colors.gray[400]} size={18} strokeWidth={1.5} />
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.actionCard}
-            onPress={() => console.log('Mock test')}
-          >
-            <View style={styles.actionLeft}>
-              <Target color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.actionInfo}>
-                <Text style={styles.actionTitle}>Full Mock Test</Text>
-                <Text style={styles.actionSubtitle}>
-                  Timed practice
-                </Text>
-              </View>
-            </View>
-            <ArrowRight color={Colors.gray[400]} size={18} strokeWidth={1.5} />
-          </TouchableOpacity>
-        </View>
-      </ScrollView>
-    </View>
+          </View>
+        </ScrollView>
+      </View>
+    </LinearGradient>
   );
 }
 
 const styles = StyleSheet.create({
+  gradient: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: Colors.white,
   },
   scrollView: {
     flex: 1,
@@ -137,83 +207,113 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 24,
-    paddingTop: 24,
     paddingBottom: 32,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '400' as const,
+    fontSize: 36,
+    fontWeight: "600" as const,
     color: Colors.black,
-    letterSpacing: -0.5,
+    letterSpacing: -1,
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: Colors.text.secondary,
+    letterSpacing: 0.3,
   },
   skillsGrid: {
     paddingHorizontal: 24,
-    gap: 1,
-    marginBottom: 48,
+    gap: 16,
+    marginBottom: 40,
   },
   skillCard: {
-    backgroundColor: Colors.surface,
-    padding: 24,
+    paddingVertical: 24,
+    paddingHorizontal: 20,
   },
   skillHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 16,
-    marginBottom: 12,
+    marginBottom: 16,
+  },
+  skillIconContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    alignItems: "center",
+    justifyContent: "center",
   },
   skillTitle: {
-    fontSize: 18,
-    fontWeight: '400' as const,
+    fontSize: 20,
+    fontWeight: "600" as const,
     color: Colors.black,
+    flex: 1,
   },
   skillDescription: {
-    fontSize: 13,
-    color: Colors.text.tertiary,
-    marginBottom: 16,
-    lineHeight: 18,
+    fontSize: 14,
+    color: Colors.text.secondary,
+    marginBottom: 20,
+    lineHeight: 20,
   },
   skillFooter: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "flex-end",
+  },
+  startButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 8,
+    paddingHorizontal: 16,
+    backgroundColor: "rgba(0, 0, 0, 0.05)",
+    borderRadius: 20,
+  },
+  startButtonText: {
+    fontSize: 13,
+    fontWeight: "600" as const,
+    color: Colors.black,
   },
   quickActions: {
     paddingHorizontal: 24,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '500' as const,
-    color: Colors.text.secondary,
-    marginBottom: 20,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 1,
+    fontSize: 14,
+    fontWeight: "600" as const,
+    color: Colors.black,
+    marginBottom: 16,
+    letterSpacing: 0.3,
   },
-  actionCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: Colors.surface,
-    padding: 20,
-    marginBottom: 1,
-  },
-  actionLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
+  actionsGrid: {
+    flexDirection: "row",
     gap: 16,
   },
-  actionInfo: {
+  actionWrapper: {
     flex: 1,
+  },
+  actionCard: {
+    alignItems: "center",
+    paddingVertical: 24,
+    paddingHorizontal: 16,
+  },
+  actionIconContainer: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 16,
   },
   actionTitle: {
     fontSize: 15,
-    fontWeight: '400' as const,
+    fontWeight: "600" as const,
     color: Colors.black,
-    marginBottom: 2,
+    marginBottom: 4,
+    textAlign: "center",
   },
   actionSubtitle: {
     fontSize: 12,
-    color: Colors.text.tertiary,
-    lineHeight: 16,
+    color: Colors.text.secondary,
+    textAlign: "center",
   },
 });

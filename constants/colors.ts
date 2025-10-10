@@ -26,4 +26,22 @@ export default {
   success: "#10B981",
   warning: "#F59E0B",
   info: "#3B82F6",
+
+  // 玻璃拟态设计令牌
+  glass: {
+    background: "rgba(255, 255, 255, 0.7)",
+    border: "rgba(255, 255, 255, 0.3)",
+    shadow: "rgba(0, 0, 0, 0.1)",
+    overlay: "rgba(255, 255, 255, 0.1)",
+  },
+
+  // 渐变色
+  gradients: {
+    primary: ["#667eea", "#764ba2"],
+    soft: ["#f093fb", "#f5576c"],
+    ocean: ["#4facfe", "#00f2fe"],
+    sunset: ["#fa709a", "#fee140"],
+    purple: ["#a8edea", "#fed6e3"],
+    blue: ["#d299c2", "#fef9d7"],
+  },
 };
