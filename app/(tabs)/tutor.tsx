@@ -15,7 +15,7 @@ import { Stack } from "expo-router";
 import { Send, Bot, User, AlertCircle } from "lucide-react-native";
 import Colors from "@/constants/colors";
 import {
-  sendChatMessage,
+  sendChatMessageStream,
   type Message as AIMessage,
 } from "@/services/deepseek";
 
@@ -53,31 +53,39 @@ export default function TutorScreen() {
       timestamp: Date.now(),
     };
 
-    // 添加用户消息
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setError(null);
     setIsLoading(true);
 
+    const assistantMessageId = (Date.now() + 1).toString();
+    const assistantMessage: ChatMessage = {
+      id: assistantMessageId,
+      role: "assistant",
+      content: "",
+      timestamp: Date.now(),
+    };
+
+    setMessages((prev) => [...prev, assistantMessage]);
+
     try {
-      // 准备发送给 AI 的消息历史
       const aiMessages: AIMessage[] = [...messages, userMessage].map((msg) => ({
         role: msg.role,
         content: msg.content,
       }));
 
-      // 调用 DeepSeek AI
-      const aiResponse = await sendChatMessage(aiMessages);
-
-      // 添加 AI 回复
-      const assistantMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        role: "assistant",
-        content: aiResponse,
-        timestamp: Date.now(),
-      };
-
-      setMessages((prev) => [...prev, assistantMessage]);
+      await sendChatMessageStream(
+        aiMessages,
+        (chunk: string) => {
+          setMessages((prev) =>
+            prev.map((msg) =>
+              msg.id === assistantMessageId
+                ? { ...msg, content: msg.content + chunk }
+                : msg
+            )
+          );
+        }
+      );
     } catch (err) {
       console.error("Chat error:", err);
       setError(
@@ -85,6 +93,7 @@ export default function TutorScreen() {
           ? err.message
           : "Failed to get AI response. Please try again.",
       );
+      setMessages((prev) => prev.filter((msg) => msg.id !== assistantMessageId));
     } finally {
       setIsLoading(false);
     }
