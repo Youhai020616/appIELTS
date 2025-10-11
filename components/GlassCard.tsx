@@ -1,7 +1,7 @@
 import React from "react";
 import { View, StyleSheet, ViewStyle } from "react-native";
 import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
+import Colors from "@/constants/colors";
 
 interface GlassCardProps {
   children: React.ReactNode;
@@ -26,15 +26,6 @@ export default function GlassCard({
 }: GlassCardProps) {
   return (
     <View style={[styles.container, style]}>
-      {/* 渐变边框效果 */}
-      <LinearGradient
-        colors={["rgba(255, 255, 255, 0.4)", "rgba(255, 255, 255, 0.1)"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={[styles.gradientBorder, { borderRadius: borderRadius + 1 }]}
-      />
-
-      {/* 毛玻璃效果 */}
       <BlurView
         intensity={intensity}
         tint={tint}
@@ -46,7 +37,6 @@ export default function GlassCard({
           },
         ]}
       >
-        {/* 半透明背景叠加 */}
         <View
           style={[
             styles.overlay,
@@ -55,8 +45,6 @@ export default function GlassCard({
             },
           ]}
         />
-
-        {/* 内容 */}
         <View style={styles.content}>{children}</View>
       </BlurView>
     </View>
@@ -67,25 +55,21 @@ const styles = StyleSheet.create({
   container: {
     position: "relative",
   },
-  gradientBorder: {
-    position: "absolute",
-    top: -1,
-    left: -1,
-    right: -1,
-    bottom: -1,
-    zIndex: 0,
-  },
   blurContainer: {
     overflow: "hidden",
-    backgroundColor: "rgba(255, 255, 255, 0.1)",
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
     borderWidth: 1,
-    borderColor: "rgba(255, 255, 255, 0.2)",
+    borderColor: Colors.gray[200],
     position: "relative",
-    zIndex: 1,
+    shadowColor: Colors.black,
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 8,
+    elevation: 2,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: "rgba(255, 255, 255, 0.05)",
+    backgroundColor: "rgba(255, 255, 255, 0.3)",
   },
   content: {
     zIndex: 2,

@@ -8,7 +8,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
+
 import {
   Calendar,
   Clock,
@@ -43,13 +43,6 @@ export default function HomeScreen() {
     speaking: Mic,
   };
 
-  const skillColors = {
-    listening: Colors.gradients.ocean,
-    reading: Colors.gradients.soft,
-    writing: Colors.gradients.sunset,
-    speaking: Colors.gradients.primary,
-  };
-
   const getDaysUntilExam = () => {
     if (!profile.examDate) return null;
     const today = new Date();
@@ -63,13 +56,7 @@ export default function HomeScreen() {
   const daysUntilExam = getDaysUntilExam();
 
   return (
-    <LinearGradient
-      colors={Colors.gradients.blue}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.gradient}
-    >
-      <View style={styles.container}>
+    <View style={styles.container}>
         <ScrollView
           style={styles.scrollView}
           contentContainerStyle={[
@@ -86,7 +73,7 @@ export default function HomeScreen() {
           <GlassCard style={styles.targetCard} intensity={30} borderRadius={24}>
             <View style={styles.targetHeader}>
               <Target
-                color={Colors.gradients.primary[0]}
+                color={Colors.black}
                 size={24}
                 strokeWidth={1.5}
               />
@@ -124,14 +111,9 @@ export default function HomeScreen() {
                 intensity={25}
                 borderRadius={20}
               >
-                <LinearGradient
-                  colors={Colors.gradients.ocean}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.statIconContainer}
-                >
-                  <Clock color={Colors.white} size={20} strokeWidth={1.5} />
-                </LinearGradient>
+                <View style={styles.statIconContainer}>
+                  <Clock color={Colors.black} size={20} strokeWidth={1.5} />
+                </View>
                 <Text style={styles.statValue}>{totalMinutesThisWeek}</Text>
                 <Text style={styles.statLabel}>Minutes</Text>
               </GlassCard>
@@ -140,18 +122,13 @@ export default function HomeScreen() {
                 intensity={25}
                 borderRadius={20}
               >
-                <LinearGradient
-                  colors={Colors.gradients.soft}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.statIconContainer}
-                >
+                <View style={styles.statIconContainer}>
                   <TrendingUp
-                    color={Colors.white}
+                    color={Colors.black}
                     size={20}
                     strokeWidth={1.5}
                   />
-                </LinearGradient>
+                </View>
                 <Text style={styles.statValue}>{recentPractice.length}</Text>
                 <Text style={styles.statLabel}>Sessions</Text>
               </GlassCard>
@@ -160,14 +137,9 @@ export default function HomeScreen() {
                 intensity={25}
                 borderRadius={20}
               >
-                <LinearGradient
-                  colors={Colors.gradients.sunset}
-                  start={{ x: 0, y: 0 }}
-                  end={{ x: 1, y: 1 }}
-                  style={styles.statIconContainer}
-                >
-                  <Calendar color={Colors.white} size={20} strokeWidth={1.5} />
-                </LinearGradient>
+                <View style={styles.statIconContainer}>
+                  <Calendar color={Colors.black} size={20} strokeWidth={1.5} />
+                </View>
                 <Text style={styles.statValue}>
                   {Math.round(totalMinutesThisWeek / 7)}
                 </Text>
@@ -200,7 +172,6 @@ export default function HomeScreen() {
                   const Icon = skillIcons[skill];
                   const stats = getSkillStats(skill);
                   const currentBand = profile.currentBands[skill];
-                  const gradient = skillColors[skill];
 
                   return (
                     <TouchableOpacity
@@ -212,18 +183,13 @@ export default function HomeScreen() {
                         intensity={25}
                         borderRadius={20}
                       >
-                        <LinearGradient
-                          colors={gradient}
-                          start={{ x: 0, y: 0 }}
-                          end={{ x: 1, y: 1 }}
-                          style={styles.skillIconContainer}
-                        >
+                        <View style={styles.skillIconContainer}>
                           <Icon
-                            color={Colors.white}
+                            color={Colors.black}
                             size={24}
                             strokeWidth={1.5}
                           />
-                        </LinearGradient>
+                        </View>
                         <View style={styles.skillInfo}>
                           <Text style={styles.skillName}>
                             {SKILL_NAMES[skill]}
@@ -255,28 +221,20 @@ export default function HomeScreen() {
             onPress={() => router.push("/(tabs)/practice")}
             style={styles.ctaButtonContainer}
           >
-            <LinearGradient
-              colors={Colors.gradients.primary}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.ctaButton}
-            >
+            <View style={styles.ctaButton}>
               <Text style={styles.ctaText}>Start Practice Session</Text>
               <ArrowRight color={Colors.white} size={20} strokeWidth={1.5} />
-            </LinearGradient>
+            </View>
           </TouchableOpacity>
         </ScrollView>
-      </View>
-    </LinearGradient>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: {
-    flex: 1,
-  },
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -336,7 +294,7 @@ const styles = StyleSheet.create({
     letterSpacing: -1,
   },
   urgentValue: {
-    color: Colors.gradients.soft[0],
+    color: Colors.black,
   },
   targetDivider: {
     width: 1,
@@ -367,6 +325,7 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
+    backgroundColor: Colors.gray[100],
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 12,
@@ -418,6 +377,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
+    backgroundColor: Colors.gray[100],
     alignItems: "center",
     justifyContent: "center",
     marginRight: 16,
@@ -457,6 +417,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: 8,
+    backgroundColor: Colors.black,
   },
   ctaText: {
     fontSize: 16,
