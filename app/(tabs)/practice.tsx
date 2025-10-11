@@ -8,7 +8,6 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Stack, useRouter } from "expo-router";
-import { LinearGradient } from "expo-linear-gradient";
 import {
   Headphones,
   BookOpen,
@@ -26,22 +25,18 @@ const SKILL_CONFIGS = [
   {
     type: "listening" as SkillType,
     icon: Headphones,
-    gradient: Colors.gradients.ocean,
   },
   {
     type: "reading" as SkillType,
     icon: BookOpen,
-    gradient: Colors.gradients.soft,
   },
   {
     type: "writing" as SkillType,
     icon: PenTool,
-    gradient: Colors.gradients.sunset,
   },
   {
     type: "speaking" as SkillType,
     icon: Mic,
-    gradient: Colors.gradients.primary,
   },
 ];
 
@@ -50,154 +45,124 @@ export default function PracticeScreen() {
   const router = useRouter();
 
   return (
-    <LinearGradient
-      colors={Colors.gradients.purple}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={styles.gradient}
-    >
-      <View style={styles.container}>
-        <Stack.Screen
-          options={{
-            title: "Practice",
-            headerTransparent: true,
-            headerBlurEffect: "light",
-          }}
-        />
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingTop: insets.top + 60 },
-          ]}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.header}>
-            <Text style={styles.title}>Practice</Text>
-            <Text style={styles.subtitle}>Choose a skill to improve</Text>
-          </View>
+    <View style={styles.container}>
+      <Stack.Screen
+        options={{
+          title: "Practice",
+          headerTransparent: true,
+          headerBlurEffect: "light",
+        }}
+      />
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: insets.top + 60 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>Practice</Text>
+          <Text style={styles.subtitle}>Choose a skill to improve</Text>
+        </View>
 
-          <View style={styles.skillsGrid}>
-            {SKILL_CONFIGS.map((skill) => {
-              const Icon = skill.icon;
-              return (
-                <TouchableOpacity
-                  key={skill.type}
-                  onPress={() => {
-                    if (skill.type === "reading") {
-                      router.push("/reading" as any);
-                    } else {
-                      console.log(`Navigate to ${skill.type}`);
-                    }
-                  }}
+        <View style={styles.skillsGrid}>
+          {SKILL_CONFIGS.map((skill) => {
+            const Icon = skill.icon;
+            return (
+              <TouchableOpacity
+                key={skill.type}
+                onPress={() => {
+                  if (skill.type === "reading") {
+                    router.push("/reading" as any);
+                  } else {
+                    console.log(`Navigate to ${skill.type}`);
+                  }
+                }}
+              >
+                <GlassCard
+                  style={styles.skillCard}
+                  intensity={30}
+                  borderRadius={24}
                 >
-                  <GlassCard
-                    style={styles.skillCard}
-                    intensity={30}
-                    borderRadius={24}
-                  >
-                    <View style={styles.skillHeader}>
-                      <LinearGradient
-                        colors={skill.gradient}
-                        start={{ x: 0, y: 0 }}
-                        end={{ x: 1, y: 1 }}
-                        style={styles.skillIconContainer}
-                      >
-                        <Icon
-                          color={Colors.white}
-                          size={28}
-                          strokeWidth={1.5}
-                        />
-                      </LinearGradient>
-                      <Text style={styles.skillTitle}>
-                        {SKILL_NAMES[skill.type]}
-                      </Text>
+                  <View style={styles.skillHeader}>
+                    <View style={styles.skillIconContainer}>
+                      <Icon color={Colors.black} size={28} strokeWidth={1.5} />
                     </View>
-                    <Text style={styles.skillDescription}>
-                      {SKILL_DESCRIPTIONS[skill.type]}
+                    <Text style={styles.skillTitle}>
+                      {SKILL_NAMES[skill.type]}
                     </Text>
-                    <View style={styles.skillFooter}>
-                      <View style={styles.startButton}>
-                        <Text style={styles.startButtonText}>
-                          Start Practice
-                        </Text>
-                        <ArrowRight
-                          color={Colors.black}
-                          size={16}
-                          strokeWidth={1.5}
-                        />
-                      </View>
+                  </View>
+                  <Text style={styles.skillDescription}>
+                    {SKILL_DESCRIPTIONS[skill.type]}
+                  </Text>
+                  <View style={styles.skillFooter}>
+                    <View style={styles.startButton}>
+                      <Text style={styles.startButtonText}>Start Practice</Text>
+                      <ArrowRight
+                        color={Colors.black}
+                        size={16}
+                        strokeWidth={1.5}
+                      />
                     </View>
-                  </GlassCard>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          <View style={styles.quickActions}>
-            <Text style={styles.sectionTitle}>Quick Actions</Text>
-            <View style={styles.actionsGrid}>
-              <TouchableOpacity
-                style={styles.actionWrapper}
-                onPress={() => console.log("Vocabulary")}
-              >
-                <GlassCard
-                  style={styles.actionCard}
-                  intensity={30}
-                  borderRadius={20}
-                >
-                  <LinearGradient
-                    colors={Colors.gradients.blue}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={styles.actionIconContainer}
-                  >
-                    <BookMarked
-                      color={Colors.white}
-                      size={24}
-                      strokeWidth={1.5}
-                    />
-                  </LinearGradient>
-                  <Text style={styles.actionTitle}>Vocabulary</Text>
-                  <Text style={styles.actionSubtitle}>Themed lists</Text>
+                  </View>
                 </GlassCard>
               </TouchableOpacity>
+            );
+          })}
+        </View>
 
-              <TouchableOpacity
-                style={styles.actionWrapper}
-                onPress={() => console.log("Mock test")}
+        <View style={styles.quickActions}>
+          <Text style={styles.sectionTitle}>Quick Actions</Text>
+          <View style={styles.actionsGrid}>
+            <TouchableOpacity
+              style={styles.actionWrapper}
+              onPress={() => console.log("Vocabulary")}
+            >
+              <GlassCard
+                style={styles.actionCard}
+                intensity={30}
+                borderRadius={20}
               >
-                <GlassCard
-                  style={styles.actionCard}
-                  intensity={30}
-                  borderRadius={20}
-                >
-                  <LinearGradient
-                    colors={Colors.gradients.sunset}
-                    start={{ x: 0, y: 0 }}
-                    end={{ x: 1, y: 1 }}
-                    style={styles.actionIconContainer}
-                  >
-                    <Target color={Colors.white} size={24} strokeWidth={1.5} />
-                  </LinearGradient>
-                  <Text style={styles.actionTitle}>Mock Test</Text>
-                  <Text style={styles.actionSubtitle}>Full exam</Text>
-                </GlassCard>
-              </TouchableOpacity>
-            </View>
+                <View style={styles.actionIconContainer}>
+                  <BookMarked
+                    color={Colors.black}
+                    size={24}
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <Text style={styles.actionTitle}>Vocabulary</Text>
+                <Text style={styles.actionSubtitle}>Themed lists</Text>
+              </GlassCard>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.actionWrapper}
+              onPress={() => console.log("Mock test")}
+            >
+              <GlassCard
+                style={styles.actionCard}
+                intensity={30}
+                borderRadius={20}
+              >
+                <View style={styles.actionIconContainer}>
+                  <Target color={Colors.black} size={24} strokeWidth={1.5} />
+                </View>
+                <Text style={styles.actionTitle}>Mock Test</Text>
+                <Text style={styles.actionSubtitle}>Full exam</Text>
+              </GlassCard>
+            </TouchableOpacity>
           </View>
-        </ScrollView>
-      </View>
-    </LinearGradient>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  gradient: {
-    flex: 1,
-  },
   container: {
     flex: 1,
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -240,6 +205,7 @@ const styles = StyleSheet.create({
     width: 56,
     height: 56,
     borderRadius: 28,
+    backgroundColor: Colors.gray[100],
     alignItems: "center",
     justifyContent: "center",
   },
@@ -300,6 +266,7 @@ const styles = StyleSheet.create({
     width: 64,
     height: 64,
     borderRadius: 32,
+    backgroundColor: Colors.gray[100],
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 16,

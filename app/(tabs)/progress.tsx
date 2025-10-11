@@ -1,16 +1,12 @@
-import React from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Stack } from 'expo-router';
-import { TrendingUp, Calendar, Award } from 'lucide-react-native';
-import { useUserProfile } from '@/contexts/UserProfileContext';
-import Colors from '@/constants/colors';
-import { SKILL_NAMES, SkillType } from '@/constants/ielts';
+import React from "react";
+import { View, Text, StyleSheet, ScrollView } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Stack } from "expo-router";
+import { TrendingUp, Calendar, Award } from "lucide-react-native";
+import { useUserProfile } from "@/contexts/UserProfileContext";
+import Colors from "@/constants/colors";
+import GlassCard from "@/components/GlassCard";
+import { SKILL_NAMES, SkillType } from "@/constants/ielts";
 
 export default function ProgressScreen() {
   const { profile, practiceRecords, getSkillStats } = useUserProfile();
@@ -33,35 +29,51 @@ export default function ProgressScreen() {
 
   return (
     <View style={styles.container}>
-      <Stack.Screen options={{ title: 'Progress' }} />
+      <Stack.Screen
+        options={{
+          title: "Progress",
+          headerTransparent: true,
+          headerBlurEffect: "light",
+        }}
+      />
       <ScrollView
         style={styles.scrollView}
-        contentContainerStyle={[styles.scrollContent, { paddingTop: insets.top }]}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: insets.top + 60 },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
           <Text style={styles.title}>Progress</Text>
+          <Text style={styles.subtitle}>Track your improvement</Text>
         </View>
 
         <View style={styles.statsGrid}>
-          <View style={styles.statCard}>
-            <TrendingUp color={Colors.black} size={20} strokeWidth={1.5} />
+          <GlassCard style={styles.statCard} intensity={25} borderRadius={20}>
+            <View style={styles.statIconContainer}>
+              <TrendingUp color={Colors.black} size={20} strokeWidth={1.5} />
+            </View>
             <Text style={styles.statValue}>{totalSessions}</Text>
             <Text style={styles.statLabel}>Sessions</Text>
-            <Text style={styles.statPeriod}>30 days</Text>
-          </View>
+            <Text style={styles.statPeriod}>Last 30 days</Text>
+          </GlassCard>
 
-          <View style={styles.statCard}>
-            <Calendar color={Colors.black} size={20} strokeWidth={1.5} />
-            <Text style={styles.statValue}>{Math.round(totalMinutes / 60)}h</Text>
+          <GlassCard style={styles.statCard} intensity={25} borderRadius={20}>
+            <View style={styles.statIconContainer}>
+              <Calendar color={Colors.black} size={20} strokeWidth={1.5} />
+            </View>
+            <Text style={styles.statValue}>
+              {Math.round(totalMinutes / 60)}h
+            </Text>
             <Text style={styles.statLabel}>Study Time</Text>
-            <Text style={styles.statPeriod}>30 days</Text>
-          </View>
+            <Text style={styles.statPeriod}>Last 30 days</Text>
+          </GlassCard>
         </View>
 
         <View style={styles.targetSection}>
           <Text style={styles.sectionTitle}>Band Score</Text>
-          <View style={styles.targetCard}>
+          <GlassCard style={styles.targetCard} intensity={30} borderRadius={24}>
             <View style={styles.targetRow}>
               <Text style={styles.targetLabel}>Current</Text>
               <Text style={styles.targetValue}>
@@ -77,52 +89,60 @@ export default function ProgressScreen() {
             <View style={styles.targetDivider} />
             <View style={styles.targetRow}>
               <Text style={styles.targetLabel}>Target</Text>
-              <Text style={styles.targetValue}>
-                {profile.targetBand}
-              </Text>
+              <Text style={styles.targetValue}>{profile.targetBand}</Text>
             </View>
-          </View>
+          </GlassCard>
         </View>
 
         <View style={styles.skillsSection}>
-          <Text style={styles.sectionTitle}>Skills</Text>
-          {(Object.keys(profile.currentBands) as SkillType[]).map((skill) => {
-            const currentBand = profile.currentBands[skill];
-            const stats = getSkillStats(skill);
-            const progress = getBandProgress(currentBand, profile.targetBand);
+          <Text style={styles.sectionTitle}>Skills Breakdown</Text>
+          <View style={styles.skillsList}>
+            {(Object.keys(profile.currentBands) as SkillType[]).map((skill) => {
+              const currentBand = profile.currentBands[skill];
+              const stats = getSkillStats(skill);
+              const progress = getBandProgress(currentBand, profile.targetBand);
 
-            return (
-              <View key={skill} style={styles.skillProgressCard}>
-                <View style={styles.skillHeader}>
-                  <Text style={styles.skillName}>{SKILL_NAMES[skill]}</Text>
-                  <Text style={styles.skillBand}>{currentBand}</Text>
-                </View>
-                <View style={styles.progressBarContainer}>
-                  <View style={styles.progressBarBg}>
-                    <View
-                      style={[
-                        styles.progressBarFill,
-                        { width: `${progress}%` },
-                      ]}
-                    />
+              return (
+                <GlassCard
+                  key={skill}
+                  style={styles.skillProgressCard}
+                  intensity={25}
+                  borderRadius={20}
+                >
+                  <View style={styles.skillHeader}>
+                    <Text style={styles.skillName}>{SKILL_NAMES[skill]}</Text>
+                    <Text style={styles.skillBand}>{currentBand}</Text>
                   </View>
-                </View>
-                <View style={styles.skillStats}>
-                  <Text style={styles.skillStatText}>
-                    {stats.count} sessions · {Math.round(stats.totalMinutes)} min
-                  </Text>
-                </View>
-              </View>
-            );
-          })}
+                  <View style={styles.progressBarContainer}>
+                    <View style={styles.progressBarBg}>
+                      <View
+                        style={[
+                          styles.progressBarFill,
+                          { width: `${progress}%` },
+                        ]}
+                      />
+                    </View>
+                  </View>
+                  <View style={styles.skillStats}>
+                    <Text style={styles.skillStatText}>
+                      {stats.count} sessions · {Math.round(stats.totalMinutes)}{" "}
+                      min
+                    </Text>
+                  </View>
+                </GlassCard>
+              );
+            })}
+          </View>
         </View>
 
         {practiceRecords.length === 0 && (
           <View style={styles.emptyState}>
-            <Award color={Colors.gray[400]} size={40} strokeWidth={1.5} />
+            <View style={styles.emptyIconContainer}>
+              <Award color={Colors.gray[400]} size={40} strokeWidth={1.5} />
+            </View>
             <Text style={styles.emptyTitle}>No practice yet</Text>
             <Text style={styles.emptySubtitle}>
-              Start practicing
+              Start practicing to track your progress
             </Text>
           </View>
         )}
@@ -134,7 +154,7 @@ export default function ProgressScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -144,40 +164,52 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 24,
-    paddingTop: 24,
     paddingBottom: 32,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '400' as const,
+    fontSize: 36,
+    fontWeight: "600" as const,
     color: Colors.black,
-    letterSpacing: -0.5,
+    letterSpacing: -1,
+    marginBottom: 4,
+  },
+  subtitle: {
+    fontSize: 16,
+    color: Colors.text.secondary,
+    letterSpacing: 0.3,
   },
   statsGrid: {
-    flexDirection: 'row',
+    flexDirection: "row",
     paddingHorizontal: 24,
-    gap: 1,
-    marginBottom: 48,
+    gap: 12,
+    marginBottom: 32,
   },
   statCard: {
     flex: 1,
-    backgroundColor: Colors.surface,
-    padding: 20,
-    alignItems: 'center',
-    gap: 8,
+    alignItems: "center",
+    paddingVertical: 20,
+  },
+  statIconContainer: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: Colors.gray[100],
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: 12,
   },
   statValue: {
     fontSize: 28,
-    fontWeight: '300' as const,
+    fontWeight: "700" as const,
     color: Colors.black,
     letterSpacing: -0.5,
+    marginBottom: 4,
   },
   statLabel: {
     fontSize: 11,
-    fontWeight: '500' as const,
+    fontWeight: "500" as const,
     color: Colors.text.secondary,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 0.5,
+    marginBottom: 4,
   },
   statPeriod: {
     fontSize: 10,
@@ -185,101 +217,109 @@ const styles = StyleSheet.create({
   },
   targetSection: {
     paddingHorizontal: 24,
-    marginBottom: 48,
+    marginBottom: 32,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '500' as const,
-    color: Colors.text.secondary,
-    marginBottom: 20,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 1,
+    fontSize: 14,
+    fontWeight: "600" as const,
+    color: Colors.black,
+    marginBottom: 16,
+    letterSpacing: 0.3,
   },
   targetCard: {
-    backgroundColor: Colors.surface,
-    padding: 24,
-    flexDirection: 'row',
+    flexDirection: "row",
+    paddingVertical: 24,
   },
   targetRow: {
-    alignItems: 'center',
+    alignItems: "center",
     flex: 1,
   },
   targetLabel: {
-    fontSize: 11,
-    color: Colors.text.tertiary,
+    fontSize: 12,
+    color: Colors.text.secondary,
     marginBottom: 8,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 1,
+    fontWeight: "500" as const,
   },
   targetValue: {
     fontSize: 32,
-    fontWeight: '300' as const,
+    fontWeight: "700" as const,
     color: Colors.black,
     letterSpacing: -1,
   },
   targetDivider: {
     width: 1,
-    backgroundColor: Colors.border,
+    backgroundColor: Colors.glass.border,
     marginHorizontal: 16,
   },
   skillsSection: {
     paddingHorizontal: 24,
   },
+  skillsList: {
+    gap: 12,
+  },
   skillProgressCard: {
-    backgroundColor: Colors.surface,
-    padding: 20,
-    marginBottom: 1,
+    paddingVertical: 20,
   },
   skillHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 16,
   },
   skillName: {
-    fontSize: 15,
-    fontWeight: '400' as const,
+    fontSize: 16,
+    fontWeight: "600" as const,
     color: Colors.black,
   },
   skillBand: {
-    fontSize: 15,
-    fontWeight: '400' as const,
+    fontSize: 16,
+    fontWeight: "600" as const,
     color: Colors.text.secondary,
   },
   progressBarContainer: {
     marginBottom: 12,
   },
   progressBarBg: {
-    height: 2,
-    backgroundColor: Colors.border,
-    overflow: 'hidden',
+    height: 4,
+    backgroundColor: Colors.gray[200],
+    borderRadius: 2,
+    overflow: "hidden",
   },
   progressBarFill: {
-    height: '100%',
+    height: "100%",
     backgroundColor: Colors.black,
+    borderRadius: 2,
   },
   skillStats: {
-    flexDirection: 'row',
+    flexDirection: "row",
   },
   skillStatText: {
-    fontSize: 11,
+    fontSize: 12,
     color: Colors.text.tertiary,
     letterSpacing: 0.3,
   },
   emptyState: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingVertical: 64,
     paddingHorizontal: 24,
     gap: 16,
   },
+  emptyIconContainer: {
+    width: 80,
+    height: 80,
+    borderRadius: 40,
+    backgroundColor: Colors.gray[100],
+    alignItems: "center",
+    justifyContent: "center",
+  },
   emptyTitle: {
     fontSize: 18,
-    fontWeight: '400' as const,
+    fontWeight: "600" as const,
     color: Colors.black,
   },
   emptySubtitle: {
-    fontSize: 13,
+    fontSize: 14,
     color: Colors.text.tertiary,
-    textAlign: 'center',
+    textAlign: "center",
   },
 });

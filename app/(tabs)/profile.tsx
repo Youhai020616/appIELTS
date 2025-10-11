@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState } from "react";
 import {
   View,
   Text,
@@ -7,8 +7,9 @@ import {
   TouchableOpacity,
   TextInput,
   Platform,
-} from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+} from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Stack } from "expo-router";
 import {
   User,
   Target,
@@ -17,34 +18,35 @@ import {
   TrendingDown,
   ChevronRight,
   Check,
-} from 'lucide-react-native';
-import { useUserProfile } from '@/contexts/UserProfileContext';
-import Colors from '@/constants/colors';
+} from "lucide-react-native";
+import { useUserProfile } from "@/contexts/UserProfileContext";
+import Colors from "@/constants/colors";
+import GlassCard from "@/components/GlassCard";
 import {
   BAND_LEVELS,
   CEFR_LEVELS,
   SKILL_NAMES,
   IELTSBand,
   SkillType,
-} from '@/constants/ielts';
+} from "@/constants/ielts";
 
-type Section = 'level' | 'target' | 'exam' | 'daily' | 'weak' | 'bands' | null;
+type Section = "level" | "target" | "exam" | "daily" | "weak" | "bands" | null;
 
 export default function ProfileScreen() {
   const { profile, updateProfile } = useUserProfile();
   const insets = useSafeAreaInsets();
   const [activeSection, setActiveSection] = useState<Section>(null);
   const [tempExamDate, setTempExamDate] = useState<string>(
-    profile.examDate || ''
+    profile.examDate || "",
   );
 
   const formatDate = (dateString: string | null) => {
-    if (!dateString) return 'Not set';
+    if (!dateString) return "Not set";
     const date = new Date(dateString);
-    return date.toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
+    return date.toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
     });
   };
 
@@ -74,11 +76,18 @@ export default function ProfileScreen() {
 
   return (
     <View style={styles.container}>
+      <Stack.Screen
+        options={{
+          title: "Profile",
+          headerTransparent: true,
+          headerBlurEffect: "light",
+        }}
+      />
       <ScrollView
         style={styles.scrollView}
         contentContainerStyle={[
           styles.scrollContent,
-          { paddingTop: insets.top },
+          { paddingTop: insets.top + 60 },
         ]}
         showsVerticalScrollIndicator={false}
       >
@@ -90,356 +99,398 @@ export default function ProfileScreen() {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Basic Info</Text>
 
-          <TouchableOpacity
-            style={styles.settingRow}
-            onPress={() =>
-              setActiveSection(activeSection === 'level' ? null : 'level')
-            }
+          <GlassCard
+            style={styles.settingsCard}
+            intensity={25}
+            borderRadius={20}
           >
-            <View style={styles.settingLeft}>
-              <User color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Current Level</Text>
-                <Text style={styles.settingValue}>{profile.level}</Text>
+            <TouchableOpacity
+              style={styles.settingRow}
+              onPress={() =>
+                setActiveSection(activeSection === "level" ? null : "level")
+              }
+            >
+              <View style={styles.settingLeft}>
+                <View style={styles.iconContainer}>
+                  <User color={Colors.black} size={18} strokeWidth={1.5} />
+                </View>
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>Current Level</Text>
+                  <Text style={styles.settingValue}>{profile.level}</Text>
+                </View>
               </View>
-            </View>
-            <ChevronRight
-              color={Colors.gray[400]}
-              size={20}
-              strokeWidth={1.5}
-            />
-          </TouchableOpacity>
-
-          {activeSection === 'level' && (
-            <View style={styles.expandedContent}>
-              <View style={styles.optionsGrid}>
-                {CEFR_LEVELS.map((level) => (
-                  <TouchableOpacity
-                    key={level}
-                    style={[
-                      styles.optionButton,
-                      profile.level === level && styles.optionButtonActive,
-                    ]}
-                    onPress={() => {
-                      updateProfile({ level });
-                      setActiveSection(null);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.optionText,
-                        profile.level === level && styles.optionTextActive,
-                      ]}
-                    >
-                      {level}
-                    </Text>
-                    {profile.level === level && (
-                      <Check color={Colors.white} size={16} strokeWidth={2} />
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          )}
-
-          <View style={styles.divider} />
-
-          <TouchableOpacity
-            style={styles.settingRow}
-            onPress={() =>
-              setActiveSection(activeSection === 'target' ? null : 'target')
-            }
-          >
-            <View style={styles.settingLeft}>
-              <Target color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Target Band</Text>
-                <Text style={styles.settingValue}>{profile.targetBand}</Text>
-              </View>
-            </View>
-            <ChevronRight
-              color={Colors.gray[400]}
-              size={20}
-              strokeWidth={1.5}
-            />
-          </TouchableOpacity>
-
-          {activeSection === 'target' && (
-            <View style={styles.expandedContent}>
-              <View style={styles.optionsGrid}>
-                {BAND_LEVELS.map((band) => (
-                  <TouchableOpacity
-                    key={band}
-                    style={[
-                      styles.optionButton,
-                      profile.targetBand === band && styles.optionButtonActive,
-                    ]}
-                    onPress={() => {
-                      updateProfile({ targetBand: band });
-                      setActiveSection(null);
-                    }}
-                  >
-                    <Text
-                      style={[
-                        styles.optionText,
-                        profile.targetBand === band && styles.optionTextActive,
-                      ]}
-                    >
-                      {band}
-                    </Text>
-                    {profile.targetBand === band && (
-                      <Check color={Colors.white} size={16} strokeWidth={2} />
-                    )}
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </View>
-          )}
-
-          <View style={styles.divider} />
-
-          <TouchableOpacity
-            style={styles.settingRow}
-            onPress={() =>
-              setActiveSection(activeSection === 'exam' ? null : 'exam')
-            }
-          >
-            <View style={styles.settingLeft}>
-              <Calendar color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Exam Date</Text>
-                <Text style={styles.settingValue}>
-                  {formatDate(profile.examDate)}
-                </Text>
-              </View>
-            </View>
-            <ChevronRight
-              color={Colors.gray[400]}
-              size={20}
-              strokeWidth={1.5}
-            />
-          </TouchableOpacity>
-
-          {activeSection === 'exam' && (
-            <View style={styles.expandedContent}>
-              <TextInput
-                style={styles.dateInput}
-                placeholder="YYYY-MM-DD"
-                placeholderTextColor={Colors.gray[400]}
-                value={tempExamDate}
-                onChangeText={setTempExamDate}
-                keyboardType={Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default'}
+              <ChevronRight
+                color={Colors.gray[400]}
+                size={20}
+                strokeWidth={1.5}
               />
-              <View style={styles.buttonRow}>
-                <TouchableOpacity
-                  style={styles.cancelButton}
-                  onPress={() => {
-                    setTempExamDate(profile.examDate || '');
-                    setActiveSection(null);
-                  }}
-                >
-                  <Text style={styles.cancelButtonText}>Cancel</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.saveButton}
-                  onPress={handleSaveExamDate}
-                >
-                  <Text style={styles.saveButtonText}>Save</Text>
-                </TouchableOpacity>
+            </TouchableOpacity>
+
+            {activeSection === "level" && (
+              <View style={styles.expandedContent}>
+                <View style={styles.optionsGrid}>
+                  {CEFR_LEVELS.map((level) => (
+                    <TouchableOpacity
+                      key={level}
+                      style={[
+                        styles.optionButton,
+                        profile.level === level && styles.optionButtonActive,
+                      ]}
+                      onPress={() => {
+                        updateProfile({ level });
+                        setActiveSection(null);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          profile.level === level && styles.optionTextActive,
+                        ]}
+                      >
+                        {level}
+                      </Text>
+                      {profile.level === level && (
+                        <Check color={Colors.white} size={16} strokeWidth={2} />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
-            </View>
-          )}
+            )}
 
-          <View style={styles.divider} />
+            <View style={styles.divider} />
 
-          <TouchableOpacity
-            style={styles.settingRow}
-            onPress={() =>
-              setActiveSection(activeSection === 'daily' ? null : 'daily')
-            }
-          >
-            <View style={styles.settingLeft}>
-              <Clock color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Daily Goal</Text>
-                <Text style={styles.settingValue}>
-                  {profile.dailyMinutes} min
-                </Text>
+            <TouchableOpacity
+              style={styles.settingRow}
+              onPress={() =>
+                setActiveSection(activeSection === "target" ? null : "target")
+              }
+            >
+              <View style={styles.settingLeft}>
+                <View style={styles.iconContainer}>
+                  <Target color={Colors.black} size={18} strokeWidth={1.5} />
+                </View>
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>Target Band</Text>
+                  <Text style={styles.settingValue}>{profile.targetBand}</Text>
+                </View>
               </View>
-            </View>
-            <ChevronRight
-              color={Colors.gray[400]}
-              size={20}
-              strokeWidth={1.5}
-            />
-          </TouchableOpacity>
+              <ChevronRight
+                color={Colors.gray[400]}
+                size={20}
+                strokeWidth={1.5}
+              />
+            </TouchableOpacity>
 
-          {activeSection === 'daily' && (
-            <View style={styles.expandedContent}>
-              <View style={styles.optionsGrid}>
-                {[15, 30, 45, 60, 90, 120].map((minutes) => (
+            {activeSection === "target" && (
+              <View style={styles.expandedContent}>
+                <View style={styles.optionsGrid}>
+                  {BAND_LEVELS.map((band) => (
+                    <TouchableOpacity
+                      key={band}
+                      style={[
+                        styles.optionButton,
+                        profile.targetBand === band &&
+                          styles.optionButtonActive,
+                      ]}
+                      onPress={() => {
+                        updateProfile({ targetBand: band });
+                        setActiveSection(null);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          profile.targetBand === band &&
+                            styles.optionTextActive,
+                        ]}
+                      >
+                        {band}
+                      </Text>
+                      {profile.targetBand === band && (
+                        <Check color={Colors.white} size={16} strokeWidth={2} />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+
+            <View style={styles.divider} />
+
+            <TouchableOpacity
+              style={styles.settingRow}
+              onPress={() =>
+                setActiveSection(activeSection === "exam" ? null : "exam")
+              }
+            >
+              <View style={styles.settingLeft}>
+                <View style={styles.iconContainer}>
+                  <Calendar color={Colors.black} size={18} strokeWidth={1.5} />
+                </View>
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>Exam Date</Text>
+                  <Text style={styles.settingValue}>
+                    {formatDate(profile.examDate)}
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight
+                color={Colors.gray[400]}
+                size={20}
+                strokeWidth={1.5}
+              />
+            </TouchableOpacity>
+
+            {activeSection === "exam" && (
+              <View style={styles.expandedContent}>
+                <TextInput
+                  style={styles.dateInput}
+                  placeholder="YYYY-MM-DD"
+                  placeholderTextColor={Colors.gray[400]}
+                  value={tempExamDate}
+                  onChangeText={setTempExamDate}
+                  keyboardType={
+                    Platform.OS === "ios"
+                      ? "numbers-and-punctuation"
+                      : "default"
+                  }
+                />
+                <View style={styles.buttonRow}>
                   <TouchableOpacity
-                    key={minutes}
-                    style={[
-                      styles.optionButton,
-                      profile.dailyMinutes === minutes &&
-                        styles.optionButtonActive,
-                    ]}
+                    style={styles.cancelButton}
                     onPress={() => {
-                      updateProfile({ dailyMinutes: minutes });
+                      setTempExamDate(profile.examDate || "");
                       setActiveSection(null);
                     }}
                   >
-                    <Text
-                      style={[
-                        styles.optionText,
-                        profile.dailyMinutes === minutes &&
-                          styles.optionTextActive,
-                      ]}
-                    >
-                      {minutes}
-                    </Text>
-                    {profile.dailyMinutes === minutes && (
-                      <Check color={Colors.white} size={16} strokeWidth={2} />
-                    )}
+                    <Text style={styles.cancelButtonText}>Cancel</Text>
                   </TouchableOpacity>
-                ))}
+                  <TouchableOpacity
+                    style={styles.saveButton}
+                    onPress={handleSaveExamDate}
+                  >
+                    <Text style={styles.saveButtonText}>Save</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
-          )}
+            )}
+
+            <View style={styles.divider} />
+
+            <TouchableOpacity
+              style={styles.settingRow}
+              onPress={() =>
+                setActiveSection(activeSection === "daily" ? null : "daily")
+              }
+            >
+              <View style={styles.settingLeft}>
+                <View style={styles.iconContainer}>
+                  <Clock color={Colors.black} size={18} strokeWidth={1.5} />
+                </View>
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>Daily Goal</Text>
+                  <Text style={styles.settingValue}>
+                    {profile.dailyMinutes} min
+                  </Text>
+                </View>
+              </View>
+              <ChevronRight
+                color={Colors.gray[400]}
+                size={20}
+                strokeWidth={1.5}
+              />
+            </TouchableOpacity>
+
+            {activeSection === "daily" && (
+              <View style={styles.expandedContent}>
+                <View style={styles.optionsGrid}>
+                  {[15, 30, 45, 60, 90, 120].map((minutes) => (
+                    <TouchableOpacity
+                      key={minutes}
+                      style={[
+                        styles.optionButton,
+                        profile.dailyMinutes === minutes &&
+                          styles.optionButtonActive,
+                      ]}
+                      onPress={() => {
+                        updateProfile({ dailyMinutes: minutes });
+                        setActiveSection(null);
+                      }}
+                    >
+                      <Text
+                        style={[
+                          styles.optionText,
+                          profile.dailyMinutes === minutes &&
+                            styles.optionTextActive,
+                        ]}
+                      >
+                        {minutes}
+                      </Text>
+                      {profile.dailyMinutes === minutes && (
+                        <Check color={Colors.white} size={16} strokeWidth={2} />
+                      )}
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              </View>
+            )}
+          </GlassCard>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Focus Areas</Text>
 
-          <TouchableOpacity
-            style={styles.settingRow}
-            onPress={() =>
-              setActiveSection(activeSection === 'weak' ? null : 'weak')
-            }
+          <GlassCard
+            style={styles.settingsCard}
+            intensity={25}
+            borderRadius={20}
           >
-            <View style={styles.settingLeft}>
-              <TrendingDown color={Colors.black} size={20} strokeWidth={1.5} />
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>Weak Skills</Text>
-                <Text style={styles.settingValue}>
-                  {profile.weakSkills.length === 0
-                    ? 'None selected'
-                    : profile.weakSkills.length === 1
-                    ? '1 skill'
-                    : `${profile.weakSkills.length} skills`}
-                </Text>
+            <TouchableOpacity
+              style={styles.settingRow}
+              onPress={() =>
+                setActiveSection(activeSection === "weak" ? null : "weak")
+              }
+            >
+              <View style={styles.settingLeft}>
+                <View style={styles.iconContainer}>
+                  <TrendingDown
+                    color={Colors.black}
+                    size={18}
+                    strokeWidth={1.5}
+                  />
+                </View>
+                <View style={styles.settingInfo}>
+                  <Text style={styles.settingLabel}>Weak Skills</Text>
+                  <Text style={styles.settingValue}>
+                    {profile.weakSkills.length === 0
+                      ? "None selected"
+                      : profile.weakSkills.length === 1
+                        ? "1 skill"
+                        : `${profile.weakSkills.length} skills`}
+                  </Text>
+                </View>
               </View>
-            </View>
-            <ChevronRight
-              color={Colors.gray[400]}
-              size={20}
-              strokeWidth={1.5}
-            />
-          </TouchableOpacity>
+              <ChevronRight
+                color={Colors.gray[400]}
+                size={20}
+                strokeWidth={1.5}
+              />
+            </TouchableOpacity>
 
-          {activeSection === 'weak' && (
-            <View style={styles.expandedContent}>
-              <View style={styles.skillCheckList}>
-                {(Object.keys(SKILL_NAMES) as SkillType[]).map((skill) => (
-                  <TouchableOpacity
-                    key={skill}
-                    style={styles.checkItem}
-                    onPress={() => toggleWeakSkill(skill)}
-                  >
-                    <View
-                      style={[
-                        styles.checkbox,
-                        profile.weakSkills.includes(skill) &&
-                          styles.checkboxActive,
-                      ]}
+            {activeSection === "weak" && (
+              <View style={styles.expandedContent}>
+                <View style={styles.skillCheckList}>
+                  {(Object.keys(SKILL_NAMES) as SkillType[]).map((skill) => (
+                    <TouchableOpacity
+                      key={skill}
+                      style={styles.checkItem}
+                      onPress={() => toggleWeakSkill(skill)}
                     >
-                      {profile.weakSkills.includes(skill) && (
-                        <Check
-                          color={Colors.white}
-                          size={14}
-                          strokeWidth={2.5}
-                        />
-                      )}
-                    </View>
-                    <Text style={styles.checkLabel}>{SKILL_NAMES[skill]}</Text>
-                  </TouchableOpacity>
-                ))}
+                      <View
+                        style={[
+                          styles.checkbox,
+                          profile.weakSkills.includes(skill) &&
+                            styles.checkboxActive,
+                        ]}
+                      >
+                        {profile.weakSkills.includes(skill) && (
+                          <Check
+                            color={Colors.white}
+                            size={14}
+                            strokeWidth={2.5}
+                          />
+                        )}
+                      </View>
+                      <Text style={styles.checkLabel}>
+                        {SKILL_NAMES[skill]}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
               </View>
-            </View>
-          )}
+            )}
+          </GlassCard>
         </View>
 
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Current Bands</Text>
 
-          {(Object.keys(SKILL_NAMES) as SkillType[]).map((skill, index) => (
-            <View key={skill}>
-              {index > 0 && <View style={styles.divider} />}
-              <TouchableOpacity
-                style={styles.settingRow}
-                onPress={() =>
-                  setActiveSection(
-                    activeSection === `band-${skill}` ? null : (`band-${skill}` as Section)
-                  )
-                }
-              >
-                <View style={styles.settingLeft}>
-                  <View style={styles.settingInfo}>
-                    <Text style={styles.settingLabel}>
-                      {SKILL_NAMES[skill]}
-                    </Text>
-                    <Text style={styles.settingValue}>
-                      {profile.currentBands[skill]}
-                    </Text>
+          <GlassCard
+            style={styles.settingsCard}
+            intensity={25}
+            borderRadius={20}
+          >
+            {(Object.keys(SKILL_NAMES) as SkillType[]).map((skill, index) => (
+              <View key={skill}>
+                {index > 0 && <View style={styles.divider} />}
+                <TouchableOpacity
+                  style={styles.settingRow}
+                  onPress={() =>
+                    setActiveSection(
+                      activeSection === `band-${skill}`
+                        ? null
+                        : (`band-${skill}` as Section),
+                    )
+                  }
+                >
+                  <View style={styles.settingLeft}>
+                    <View style={styles.settingInfo}>
+                      <Text style={styles.settingLabel}>
+                        {SKILL_NAMES[skill]}
+                      </Text>
+                      <Text style={styles.settingValue}>
+                        {profile.currentBands[skill]}
+                      </Text>
+                    </View>
                   </View>
-                </View>
-                <ChevronRight
-                  color={Colors.gray[400]}
-                  size={20}
-                  strokeWidth={1.5}
-                />
-              </TouchableOpacity>
+                  <ChevronRight
+                    color={Colors.gray[400]}
+                    size={20}
+                    strokeWidth={1.5}
+                  />
+                </TouchableOpacity>
 
-              {activeSection === `band-${skill}` && (
-                <View style={styles.expandedContent}>
-                  <View style={styles.optionsGrid}>
-                    {BAND_LEVELS.map((band) => (
-                      <TouchableOpacity
-                        key={band}
-                        style={[
-                          styles.optionButton,
-                          profile.currentBands[skill] === band &&
-                            styles.optionButtonActive,
-                        ]}
-                        onPress={() => {
-                          updateSkillBand(skill, band);
-                          setActiveSection(null);
-                        }}
-                      >
-                        <Text
+                {activeSection === `band-${skill}` && (
+                  <View style={styles.expandedContent}>
+                    <View style={styles.optionsGrid}>
+                      {BAND_LEVELS.map((band) => (
+                        <TouchableOpacity
+                          key={band}
                           style={[
-                            styles.optionText,
+                            styles.optionButton,
                             profile.currentBands[skill] === band &&
-                              styles.optionTextActive,
+                              styles.optionButtonActive,
                           ]}
+                          onPress={() => {
+                            updateSkillBand(skill, band);
+                            setActiveSection(null);
+                          }}
                         >
-                          {band}
-                        </Text>
-                        {profile.currentBands[skill] === band && (
-                          <Check
-                            color={Colors.white}
-                            size={16}
-                            strokeWidth={2}
-                          />
-                        )}
-                      </TouchableOpacity>
-                    ))}
+                          <Text
+                            style={[
+                              styles.optionText,
+                              profile.currentBands[skill] === band &&
+                                styles.optionTextActive,
+                            ]}
+                          >
+                            {band}
+                          </Text>
+                          {profile.currentBands[skill] === band && (
+                            <Check
+                              color={Colors.white}
+                              size={16}
+                              strokeWidth={2}
+                            />
+                          )}
+                        </TouchableOpacity>
+                      ))}
+                    </View>
                   </View>
-                </View>
-              )}
-            </View>
-          ))}
+                )}
+              </View>
+            ))}
+          </GlassCard>
         </View>
       </ScrollView>
     </View>
@@ -449,7 +500,7 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.white,
+    backgroundColor: Colors.background,
   },
   scrollView: {
     flex: 1,
@@ -459,53 +510,61 @@ const styles = StyleSheet.create({
   },
   header: {
     paddingHorizontal: 24,
-    paddingTop: 24,
     paddingBottom: 32,
   },
   title: {
-    fontSize: 32,
-    fontWeight: '400' as const,
+    fontSize: 36,
+    fontWeight: "600" as const,
     color: Colors.black,
-    letterSpacing: -0.5,
-    marginBottom: 8,
+    letterSpacing: -1,
+    marginBottom: 4,
   },
   subtitle: {
-    fontSize: 14,
-    color: Colors.text.tertiary,
+    fontSize: 16,
+    color: Colors.text.secondary,
     letterSpacing: 0.3,
   },
   section: {
     marginBottom: 32,
+    paddingHorizontal: 24,
   },
   sectionTitle: {
-    fontSize: 13,
-    fontWeight: '500' as const,
-    color: Colors.text.secondary,
+    fontSize: 14,
+    fontWeight: "600" as const,
+    color: Colors.black,
     marginBottom: 16,
-    paddingHorizontal: 24,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 1,
+    letterSpacing: 0.3,
+  },
+  settingsCard: {
+    overflow: "hidden",
   },
   settingRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
     paddingVertical: 16,
-    paddingHorizontal: 24,
-    backgroundColor: Colors.white,
+    paddingHorizontal: 20,
   },
   settingLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     flex: 1,
     gap: 16,
+  },
+  iconContainer: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: Colors.gray[100],
+    alignItems: "center",
+    justifyContent: "center",
   },
   settingInfo: {
     flex: 1,
   },
   settingLabel: {
     fontSize: 15,
-    fontWeight: '400' as const,
+    fontWeight: "600" as const,
     color: Colors.black,
     marginBottom: 4,
   },
@@ -516,30 +575,31 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: Colors.border,
-    marginLeft: 60,
+    backgroundColor: Colors.glass.border,
+    marginLeft: 72,
   },
   expandedContent: {
-    paddingHorizontal: 24,
+    paddingHorizontal: 20,
     paddingVertical: 16,
-    backgroundColor: Colors.surface,
+    backgroundColor: "rgba(0, 0, 0, 0.02)",
   },
   optionsGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 8,
   },
   optionButton: {
     paddingVertical: 12,
     paddingHorizontal: 16,
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
-    flexDirection: 'row',
-    alignItems: 'center',
+    borderColor: Colors.glass.border,
+    borderRadius: 8,
+    flexDirection: "row",
+    alignItems: "center",
     gap: 6,
     minWidth: 70,
-    justifyContent: 'center',
+    justifyContent: "center",
   },
   optionButtonActive: {
     backgroundColor: Colors.black,
@@ -547,7 +607,7 @@ const styles = StyleSheet.create({
   },
   optionText: {
     fontSize: 14,
-    fontWeight: '400' as const,
+    fontWeight: "500" as const,
     color: Colors.black,
   },
   optionTextActive: {
@@ -555,62 +615,62 @@ const styles = StyleSheet.create({
   },
   dateInput: {
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors.glass.border,
     paddingVertical: 12,
     paddingHorizontal: 16,
     fontSize: 15,
     color: Colors.black,
-    backgroundColor: Colors.white,
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
+    borderRadius: 8,
     marginBottom: 12,
   },
   buttonRow: {
-    flexDirection: 'row',
+    flexDirection: "row",
     gap: 8,
   },
   cancelButton: {
     flex: 1,
     paddingVertical: 12,
     borderWidth: 1,
-    borderColor: Colors.border,
-    alignItems: 'center',
-    backgroundColor: Colors.white,
+    borderColor: Colors.glass.border,
+    alignItems: "center",
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
+    borderRadius: 8,
   },
   cancelButtonText: {
     fontSize: 13,
-    fontWeight: '500' as const,
+    fontWeight: "600" as const,
     color: Colors.black,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 0.5,
   },
   saveButton: {
     flex: 1,
     paddingVertical: 12,
     backgroundColor: Colors.black,
-    alignItems: 'center',
+    alignItems: "center",
+    borderRadius: 8,
   },
   saveButtonText: {
     fontSize: 13,
-    fontWeight: '500' as const,
+    fontWeight: "600" as const,
     color: Colors.white,
-    textTransform: 'uppercase' as const,
-    letterSpacing: 0.5,
   },
   skillCheckList: {
     gap: 12,
   },
   checkItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
+    flexDirection: "row",
+    alignItems: "center",
     gap: 12,
   },
   checkbox: {
     width: 20,
     height: 20,
+    borderRadius: 4,
     borderWidth: 1,
-    borderColor: Colors.border,
-    backgroundColor: Colors.white,
-    alignItems: 'center',
-    justifyContent: 'center',
+    borderColor: Colors.glass.border,
+    backgroundColor: "rgba(255, 255, 255, 0.5)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   checkboxActive: {
     backgroundColor: Colors.black,
@@ -618,6 +678,7 @@ const styles = StyleSheet.create({
   },
   checkLabel: {
     fontSize: 14,
+    fontWeight: "500" as const,
     color: Colors.black,
   },
 });
