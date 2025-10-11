@@ -6,27 +6,33 @@ import {
   TrendingUp,
   User,
 } from "lucide-react-native";
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useMemo, useRef } from "react";
 import {
   View,
   StyleSheet,
   Animated,
   Platform,
   TouchableOpacity,
+  useColorScheme,
 } from "react-native";
+import { BlurView } from "expo-blur";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Colors from "@/constants/colors";
 
 function CustomTabBar({ state, descriptors, navigation }: any) {
+  const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const slideAnim = useRef(new Animated.Value(0)).current;
   const tabWidth = 100 / state.routes.length;
 
   useEffect(() => {
-    Animated.spring(slideAnim, {
+    Animated.timing(slideAnim, {
       toValue: state.index,
+      duration: 320,
+      easing: (t: number) => t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t,
       useNativeDriver: true,
-      damping: 20,
-      stiffness: 150,
     }).start();
   }, [state.index, slideAnim]);
 
@@ -38,67 +44,106 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
     profile: User,
   };
 
-  return (
-    <View style={styles.tabBarContainer}>
-      <View style={styles.tabBar}>
-        <Animated.View
+  const containerHeight = useMemo<number>(() => {
+    const base = 84;
+    return base + (insets.bottom ?? 0);
+  }, [insets.bottom]);
+
+  const FrostedBackground = useMemo(() => {
+    if (Platform.OS === "web") {
+      const webBlur = Platform.OS === "web" ? ({ backdropFilter: "blur(24px)" } as any) : undefined;
+      return ({ children }: { children: React.ReactNode }) => (
+        <View
           style={[
-            styles.indicator,
-            {
-              width: `${tabWidth}%`,
-              transform: [
-                {
-                  translateX: slideAnim.interpolate({
-                    inputRange: [0, state.routes.length - 1],
-                    outputRange: [
-                      0,
-                      (state.routes.length - 1) * (100 / state.routes.length),
-                    ],
-                  }),
-                },
-              ],
-            },
+            styles.fallbackBlur,
+            isDark ? styles.fallbackBlurDark : styles.fallbackBlurLight,
+            { height: containerHeight },
+            webBlur,
           ]}
         >
-          <View style={styles.indicatorBar} />
-        </Animated.View>
+          {children}
+        </View>
+      );
+    }
+    return ({ children }: { children: React.ReactNode }) => (
+      <BlurView
+        intensity={28}
+        tint={isDark ? "dark" : "light"}
+        style={[styles.blurView, isDark ? styles.blurViewDark : styles.blurViewLight, { height: containerHeight }]}
+      >
+        {children}
+      </BlurView>
+    );
+  }, [containerHeight, isDark]);
 
-        {state.routes.map((route: any, index: number) => {
-          const isFocused = state.index === index;
-          const Icon = icons[route.name];
+  return (
+    <View style={[styles.tabBarContainer]} testID="tabbar-container">
+      <FrostedBackground>
+        <View style={[styles.topDivider, isDark ? styles.topDividerDark : styles.topDividerLight]} />
+        <View style={[styles.tabBar]}>
+          <Animated.View
+            style={[
+              styles.indicator,
+              isDark ? styles.indicatorDark : styles.indicatorLight,
+              {
+                width: `${tabWidth}%`,
+                transform: [
+                  {
+                    translateX: slideAnim.interpolate({
+                      inputRange: [0, state.routes.length - 1],
+                      outputRange: [
+                        0,
+                        (state.routes.length - 1) * (100 / state.routes.length),
+                      ],
+                    }),
+                  },
+                ],
+              },
+            ]}
+          >
+            <View style={styles.indicatorBar} />
+          </Animated.View>
 
-          const onPress = () => {
-            const event = navigation.emit({
-              type: "tabPress",
-              target: route.key,
-              canPreventDefault: true,
-            });
+          {state.routes.map((route: any, index: number) => {
+            const isFocused = state.index === index;
+            const Icon = icons[route.name];
 
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
+            const onPress = () => {
+              const event = navigation.emit({
+                type: "tabPress",
+                target: route.key,
+                canPreventDefault: true,
+              });
 
-          return (
-            <TouchableOpacity
-              key={route.key}
-              style={styles.tabButton}
-              onPress={onPress}
-              activeOpacity={0.7}
-            >
-              <View style={styles.tabContent}>
-                {Icon && (
-                  <Icon
-                    color={isFocused ? Colors.black : Colors.gray[400]}
-                    size={24}
-                    strokeWidth={isFocused ? 2 : 1.5}
-                  />
-                )}
-              </View>
-            </TouchableOpacity>
-          );
-        })}
-      </View>
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name);
+              }
+            };
+
+            return (
+              <TouchableOpacity
+                key={route.key}
+                style={styles.tabButton}
+                onPress={onPress}
+                activeOpacity={0.7}
+                testID={`tab-btn-${route.name}`}
+              >
+                <View style={styles.tabContent}>
+                  {Icon && (
+                    <Icon
+                      color={isFocused ? (isDark ? Colors.white : Colors.black) : Colors.gray[400]}
+                      size={26}
+                      strokeWidth={isFocused ? 2.4 : 1.8}
+                      fill={isFocused ? (isDark ? Colors.white : Colors.black) : "transparent"}
+                    />
+                  )}
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+        <View style={{ height: insets.bottom }} />
+      </FrostedBackground>
     </View>
   );
 }
@@ -122,44 +167,96 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBarContainer: {
-    backgroundColor: Colors.white,
+    backgroundColor: "transparent",
+  },
+  blurView: {
+    borderTopWidth: StyleSheet.hairlineWidth,
     ...Platform.select({
       ios: {
         shadowColor: Colors.black,
-        shadowOffset: { width: 0, height: -2 },
-        shadowOpacity: 0.05,
-        shadowRadius: 8,
+        shadowOffset: { width: 0, height: -6 },
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
       },
       android: {
-        elevation: 8,
+        elevation: 16,
       },
+      default: {},
     }),
   },
-  tabBar: {
-    flexDirection: "row",
-    height: 60,
-    position: "relative",
+  blurViewLight: {
+    backgroundColor: "rgba(255,255,255,0.78)",
+    borderTopColor: "rgba(255,255,255,0.1)",
   },
-  indicator: {
+  blurViewDark: {
+    backgroundColor: "rgba(0,0,0,0.32)",
+    borderTopColor: "rgba(255,255,255,0.08)",
+  },
+  fallbackBlur: {
+    borderTopWidth: StyleSheet.hairlineWidth,
+    ...Platform.select({
+      ios: {
+        shadowColor: Colors.black,
+        shadowOffset: { width: 0, height: -6 },
+        shadowOpacity: 0.08,
+        shadowRadius: 12,
+      },
+      android: {
+        elevation: 16,
+      },
+      default: {},
+    }),
+  },
+  fallbackBlurLight: {
+    backgroundColor: "rgba(255,255,255,0.8)",
+    borderTopColor: "rgba(255,255,255,0.1)",
+  },
+  fallbackBlurDark: {
+    backgroundColor: "rgba(0,0,0,0.32)",
+    borderTopColor: "rgba(255,255,255,0.08)",
+  },
+  topDivider: {
     position: "absolute",
     top: 0,
     left: 0,
+    right: 0,
+    height: StyleSheet.hairlineWidth,
+    zIndex: 1,
+  },
+  topDividerLight: {
+    backgroundColor: "rgba(255,255,255,0.1)",
+  },
+  topDividerDark: {
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  tabBar: {
+    flexDirection: "row",
+    height: 84,
+    position: "relative",
+    paddingBottom: 8,
+  },
+  indicator: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
     height: "100%",
     alignItems: "center",
-    justifyContent: "flex-start",
-    paddingTop: 4,
+    justifyContent: "flex-end",
+    paddingBottom: 10,
   },
   indicatorBar: {
-    width: "90%",
+    width: "86%",
     height: 3,
-    borderRadius: 2,
+    borderRadius: 999,
     backgroundColor: Colors.black,
     shadowColor: Colors.black,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.2,
-    shadowRadius: 4,
+    shadowOffset: { width: 0, height: -1 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3,
     elevation: 3,
   },
+  indicatorLight: {},
+  indicatorDark: {},
   tabButton: {
     flex: 1,
     alignItems: "center",
