@@ -344,6 +344,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     paddingVertical: 24,
     paddingHorizontal: 16,
+    minHeight: 200,
+    justifyContent: "space-between",
   },
   skillIconContainer: {
     width: 64,
