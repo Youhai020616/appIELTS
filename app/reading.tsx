@@ -52,7 +52,7 @@ export default function ReadingScreen() {
             </View>
 
             <View style={styles.passageText}>
-              {selectedPassage.passage.split('\n\n').map((paragraph: string, index: number) => (
+              {selectedPassage.passage.split('\n\n').filter((p: string) => p.trim()).map((paragraph: string, index: number) => (
                 <Text key={index} style={styles.paragraph}>
                   {paragraph}
                 </Text>
