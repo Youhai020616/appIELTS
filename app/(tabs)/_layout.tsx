@@ -1,7 +1,19 @@
 import { Tabs } from "expo-router";
-import { Home, BookOpen, MessageCircle, TrendingUp, User } from "lucide-react-native";
+import {
+  Home,
+  BookOpen,
+  MessageCircle,
+  TrendingUp,
+  User,
+} from "lucide-react-native";
 import React, { useEffect, useRef } from "react";
-import { View, StyleSheet, Animated, Platform, TouchableOpacity } from "react-native";
+import {
+  View,
+  StyleSheet,
+  Animated,
+  Platform,
+  TouchableOpacity,
+} from "react-native";
 
 import Colors from "@/constants/colors";
 
@@ -38,7 +50,10 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
                 {
                   translateX: slideAnim.interpolate({
                     inputRange: [0, state.routes.length - 1],
-                    outputRange: [0, (state.routes.length - 1) * (100 / state.routes.length)],
+                    outputRange: [
+                      0,
+                      (state.routes.length - 1) * (100 / state.routes.length),
+                    ],
                   }),
                 },
               ],
@@ -108,8 +123,6 @@ export default function TabLayout() {
 const styles = StyleSheet.create({
   tabBarContainer: {
     backgroundColor: Colors.white,
-    borderTopWidth: 1,
-    borderTopColor: Colors.gray[200],
     ...Platform.select({
       ios: {
         shadowColor: Colors.black,

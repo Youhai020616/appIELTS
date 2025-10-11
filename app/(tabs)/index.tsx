@@ -57,170 +57,144 @@ export default function HomeScreen() {
 
   return (
     <View style={styles.container}>
-        <ScrollView
-          style={styles.scrollView}
-          contentContainerStyle={[
-            styles.scrollContent,
-            { paddingTop: insets.top + 20 },
-          ]}
-          showsVerticalScrollIndicator={false}
-        >
-          <View style={styles.header}>
-            <Text style={styles.greeting}>IELTS Prep</Text>
-            <Text style={styles.subtitle}>Your journey to success</Text>
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop: insets.top + 20 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.header}>
+          <Text style={styles.greeting}>IELTS Prep</Text>
+          <Text style={styles.subtitle}>Your journey to success</Text>
+        </View>
+
+        <GlassCard style={styles.targetCard} intensity={30} borderRadius={24}>
+          <View style={styles.targetHeader}>
+            <Target color={Colors.black} size={24} strokeWidth={1.5} />
+            <Text style={styles.targetTitle}>Your Goals</Text>
           </View>
-
-          <GlassCard style={styles.targetCard} intensity={30} borderRadius={24}>
-            <View style={styles.targetHeader}>
-              <Target
-                color={Colors.black}
-                size={24}
-                strokeWidth={1.5}
-              />
-              <Text style={styles.targetTitle}>Your Goals</Text>
+          <View style={styles.targetRow}>
+            <View style={styles.targetItem}>
+              <Text style={styles.targetLabel}>Target Band</Text>
+              <Text style={styles.targetValue}>{profile.targetBand}</Text>
             </View>
-            <View style={styles.targetRow}>
-              <View style={styles.targetItem}>
-                <Text style={styles.targetLabel}>Target Band</Text>
-                <Text style={styles.targetValue}>{profile.targetBand}</Text>
-              </View>
-              <View style={styles.targetDivider} />
-              <View style={styles.targetItem}>
-                <Text style={styles.targetLabel}>Current Level</Text>
-                <Text style={styles.targetValue}>{profile.level}</Text>
-              </View>
-              {daysUntilExam !== null && (
-                <>
-                  <View style={styles.targetDivider} />
-                  <View style={styles.targetItem}>
-                    <Text style={styles.targetLabel}>Days Left</Text>
-                    <Text style={[styles.targetValue, styles.urgentValue]}>
-                      {daysUntilExam}
-                    </Text>
-                  </View>
-                </>
-              )}
+            <View style={styles.targetDivider} />
+            <View style={styles.targetItem}>
+              <Text style={styles.targetLabel}>Current Level</Text>
+              <Text style={styles.targetValue}>{profile.level}</Text>
             </View>
-          </GlassCard>
-
-          <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>This Week's Progress</Text>
-            <View style={styles.statsGrid}>
-              <GlassCard
-                style={styles.statCard}
-                intensity={25}
-                borderRadius={20}
-              >
-                <View style={styles.statIconContainer}>
-                  <Clock color={Colors.black} size={20} strokeWidth={1.5} />
+            {daysUntilExam !== null && (
+              <>
+                <View style={styles.targetDivider} />
+                <View style={styles.targetItem}>
+                  <Text style={styles.targetLabel}>Days Left</Text>
+                  <Text style={[styles.targetValue, styles.urgentValue]}>
+                    {daysUntilExam}
+                  </Text>
                 </View>
-                <Text style={styles.statValue}>{totalMinutesThisWeek}</Text>
-                <Text style={styles.statLabel}>Minutes</Text>
-              </GlassCard>
-              <GlassCard
-                style={styles.statCard}
-                intensity={25}
-                borderRadius={20}
-              >
-                <View style={styles.statIconContainer}>
-                  <TrendingUp
-                    color={Colors.black}
-                    size={20}
-                    strokeWidth={1.5}
-                  />
-                </View>
-                <Text style={styles.statValue}>{recentPractice.length}</Text>
-                <Text style={styles.statLabel}>Sessions</Text>
-              </GlassCard>
-              <GlassCard
-                style={styles.statCard}
-                intensity={25}
-                borderRadius={20}
-              >
-                <View style={styles.statIconContainer}>
-                  <Calendar color={Colors.black} size={20} strokeWidth={1.5} />
-                </View>
-                <Text style={styles.statValue}>
-                  {Math.round(totalMinutesThisWeek / 7)}
-                </Text>
-                <Text style={styles.statLabel}>Avg/Day</Text>
-              </GlassCard>
-            </View>
+              </>
+            )}
           </View>
+        </GlassCard>
 
-          <View style={styles.skillsSection}>
-            <View style={styles.sectionHeader}>
-              <Text style={styles.sectionTitle}>Skills Training</Text>
-              <TouchableOpacity onPress={() => router.push("/(tabs)/progress")}>
-                <GlassCard
-                  style={styles.viewAllButton}
-                  intensity={20}
-                  borderRadius={20}
-                >
-                  <Text style={styles.viewAllText}>View All</Text>
-                  <ArrowRight
-                    color={Colors.black}
-                    size={16}
-                    strokeWidth={1.5}
-                  />
-                </GlassCard>
-              </TouchableOpacity>
-            </View>
-            <View style={styles.skillsGrid}>
-              {(Object.keys(skillIcons) as (keyof typeof skillIcons)[]).map(
-                (skill) => {
-                  const Icon = skillIcons[skill];
-                  const stats = getSkillStats(skill);
-                  const currentBand = profile.currentBands[skill];
+        <View style={styles.statsSection}>
+          <Text style={styles.sectionTitle}>This Week&apos;s Progress</Text>
+          <View style={styles.statsGrid}>
+            <GlassCard style={styles.statCard} intensity={25} borderRadius={20}>
+              <View style={styles.statIconContainer}>
+                <Clock color={Colors.black} size={20} strokeWidth={1.5} />
+              </View>
+              <Text style={styles.statValue}>{totalMinutesThisWeek}</Text>
+              <Text style={styles.statLabel}>Minutes</Text>
+            </GlassCard>
+            <GlassCard style={styles.statCard} intensity={25} borderRadius={20}>
+              <View style={styles.statIconContainer}>
+                <TrendingUp color={Colors.black} size={20} strokeWidth={1.5} />
+              </View>
+              <Text style={styles.statValue}>{recentPractice.length}</Text>
+              <Text style={styles.statLabel}>Sessions</Text>
+            </GlassCard>
+            <GlassCard style={styles.statCard} intensity={25} borderRadius={20}>
+              <View style={styles.statIconContainer}>
+                <Calendar color={Colors.black} size={20} strokeWidth={1.5} />
+              </View>
+              <Text style={styles.statValue}>
+                {Math.round(totalMinutesThisWeek / 7)}
+              </Text>
+              <Text style={styles.statLabel}>Avg/Day</Text>
+            </GlassCard>
+          </View>
+        </View>
 
-                  return (
-                    <TouchableOpacity
-                      key={skill}
-                      onPress={() => router.push("/(tabs)/practice")}
-                      style={styles.skillCardWrapper}
+        <View style={styles.skillsSection}>
+          <View style={styles.sectionHeader}>
+            <Text style={styles.sectionTitle}>Skills Training</Text>
+            <TouchableOpacity onPress={() => router.push("/(tabs)/progress")}>
+              <GlassCard
+                style={styles.viewAllButton}
+                intensity={20}
+                borderRadius={20}
+              >
+                <Text style={styles.viewAllText}>View All</Text>
+                <ArrowRight color={Colors.black} size={16} strokeWidth={1.5} />
+              </GlassCard>
+            </TouchableOpacity>
+          </View>
+          <View style={styles.skillsGrid}>
+            {(Object.keys(skillIcons) as (keyof typeof skillIcons)[]).map(
+              (skill) => {
+                const Icon = skillIcons[skill];
+                const stats = getSkillStats(skill);
+                const currentBand = profile.currentBands[skill];
+
+                return (
+                  <TouchableOpacity
+                    key={skill}
+                    onPress={() => router.push("/(tabs)/practice")}
+                    style={styles.skillCardWrapper}
+                  >
+                    <GlassCard
+                      style={styles.skillCard}
+                      intensity={25}
+                      borderRadius={20}
                     >
-                      <GlassCard
-                        style={styles.skillCard}
-                        intensity={25}
-                        borderRadius={20}
-                      >
-                        <View style={styles.skillIconContainer}>
-                          <Icon
-                            color={Colors.black}
-                            size={28}
-                            strokeWidth={1.5}
-                          />
-                        </View>
-                        <Text style={styles.skillName}>
-                          {SKILL_NAMES[skill]}
+                      <View style={styles.skillIconContainer}>
+                        <Icon
+                          color={Colors.black}
+                          size={28}
+                          strokeWidth={1.5}
+                        />
+                      </View>
+                      <Text style={styles.skillName}>{SKILL_NAMES[skill]}</Text>
+                      <View style={styles.skillStats}>
+                        <Text style={styles.skillStatsText}>
+                          {stats.count} practices
                         </Text>
-                        <View style={styles.skillStats}>
-                          <Text style={styles.skillStatsText}>
-                            {stats.count} practices
-                          </Text>
-                        </View>
-                        <View style={styles.skillBandContainer}>
-                          <Text style={styles.skillBandLabel}>Band</Text>
-                          <Text style={styles.skillBandValue}>{currentBand}</Text>
-                        </View>
-                      </GlassCard>
-                    </TouchableOpacity>
-                  );
-                },
-              )}
-            </View>
+                      </View>
+                      <View style={styles.skillBandContainer}>
+                        <Text style={styles.skillBandLabel}>Band</Text>
+                        <Text style={styles.skillBandValue}>{currentBand}</Text>
+                      </View>
+                    </GlassCard>
+                  </TouchableOpacity>
+                );
+              },
+            )}
           </View>
+        </View>
 
-          <TouchableOpacity
-            onPress={() => router.push("/(tabs)/practice")}
-            style={styles.ctaButtonContainer}
-          >
-            <View style={styles.ctaButton}>
-              <Text style={styles.ctaText}>Start Practice Session</Text>
-              <ArrowRight color={Colors.white} size={20} strokeWidth={1.5} />
-            </View>
-          </TouchableOpacity>
-        </ScrollView>
+        <TouchableOpacity
+          onPress={() => router.push("/(tabs)/practice")}
+          style={styles.ctaButtonContainer}
+        >
+          <View style={styles.ctaButton}>
+            <Text style={styles.ctaText}>Start Practice Session</Text>
+            <ArrowRight color={Colors.white} size={20} strokeWidth={1.5} />
+          </View>
+        </TouchableOpacity>
+      </ScrollView>
     </View>
   );
 }
