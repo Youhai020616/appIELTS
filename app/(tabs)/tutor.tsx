@@ -255,11 +255,13 @@ export default function TutorScreen() {
                 borderRadius={20}
                 padding={16}
               >
-                <Text style={styles.assistantText}>{streamingMessage}</Text>
-                <View style={styles.typingIndicator}>
-                  <View style={[styles.dot, styles.dot1]} />
-                  <View style={[styles.dot, styles.dot2]} />
-                  <View style={[styles.dot, styles.dot3]} />
+                <View>
+                  <Text style={styles.assistantText}>{streamingMessage}</Text>
+                  <View style={styles.typingIndicator}>
+                    <View style={[styles.dot, styles.dot1]} />
+                    <View style={[styles.dot, styles.dot2]} />
+                    <View style={[styles.dot, styles.dot3]} />
+                  </View>
                 </View>
               </GlassCard>
             </View>
