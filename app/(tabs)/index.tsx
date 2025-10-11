@@ -117,7 +117,7 @@ export default function HomeScreen() {
           </GlassCard>
 
           <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>This Week's Progress</Text>
+            <Text style={styles.sectionTitle}>This Week&apos;s Progress</Text>
             <View style={styles.statsGrid}>
               <GlassCard
                 style={styles.statCard}

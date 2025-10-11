@@ -37,11 +37,11 @@ export default {
 
   // 渐变色
   gradients: {
-    primary: ["#667eea", "#764ba2"],
-    soft: ["#f093fb", "#f5576c"],
-    ocean: ["#4facfe", "#00f2fe"],
-    sunset: ["#fa709a", "#fee140"],
-    purple: ["#a8edea", "#fed6e3"],
-    blue: ["#d299c2", "#fef9d7"],
+    primary: ["#667eea", "#764ba2"] as const,
+    soft: ["#f093fb", "#f5576c"] as const,
+    ocean: ["#4facfe", "#00f2fe"] as const,
+    sunset: ["#fa709a", "#fee140"] as const,
+    purple: ["#a8edea", "#fed6e3"] as const,
+    blue: ["#d299c2", "#fef9d7"] as const,
   },
 };
