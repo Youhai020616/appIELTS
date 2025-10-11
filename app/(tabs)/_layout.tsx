@@ -1,12 +1,11 @@
 import { Tabs } from "expo-router";
 import { Home, BookOpen, MessageCircle, TrendingUp, User } from "lucide-react-native";
 import React, { useEffect, useRef } from "react";
-import { View, StyleSheet, Animated, Platform } from "react-native";
-import { BottomTabBarProps } from "@react-navigation/bottom-tabs";
+import { View, StyleSheet, Animated, Platform, TouchableOpacity } from "react-native";
 
 import Colors from "@/constants/colors";
 
-function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
+function CustomTabBar({ state, descriptors, navigation }: any) {
   const slideAnim = useRef(new Animated.Value(0)).current;
   const tabWidth = 100 / state.routes.length;
 
@@ -17,7 +16,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
       damping: 20,
       stiffness: 150,
     }).start();
-  }, [state.index]);
+  }, [state.index, slideAnim]);
 
   const icons: Record<string, React.ComponentType<any>> = {
     index: Home,
@@ -49,9 +48,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           <View style={styles.indicatorBar} />
         </Animated.View>
 
-        {state.routes.map((route, index) => {
-          const { options } = descriptors[route.key];
-          const label = options.title || route.name;
+        {state.routes.map((route: any, index: number) => {
           const isFocused = state.index === index;
           const Icon = icons[route.name];
 
@@ -68,7 +65,12 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
           };
 
           return (
-            <View key={route.key} style={styles.tabButton} onTouchEnd={onPress}>
+            <TouchableOpacity
+              key={route.key}
+              style={styles.tabButton}
+              onPress={onPress}
+              activeOpacity={0.7}
+            >
               <View style={styles.tabContent}>
                 {Icon && (
                   <Icon
@@ -78,7 +80,7 @@ function CustomTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
                   />
                 )}
               </View>
-            </View>
+            </TouchableOpacity>
           );
         })}
       </View>

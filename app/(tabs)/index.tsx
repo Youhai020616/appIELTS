@@ -166,7 +166,7 @@ export default function HomeScreen() {
                 </GlassCard>
               </TouchableOpacity>
             </View>
-            <View style={styles.skillsList}>
+            <View style={styles.skillsGrid}>
               {(Object.keys(skillIcons) as (keyof typeof skillIcons)[]).map(
                 (skill) => {
                   const Icon = skillIcons[skill];
@@ -177,6 +177,7 @@ export default function HomeScreen() {
                     <TouchableOpacity
                       key={skill}
                       onPress={() => router.push("/(tabs)/practice")}
+                      style={styles.skillCardWrapper}
                     >
                       <GlassCard
                         style={styles.skillCard}
@@ -186,29 +187,22 @@ export default function HomeScreen() {
                         <View style={styles.skillIconContainer}>
                           <Icon
                             color={Colors.black}
-                            size={24}
+                            size={28}
                             strokeWidth={1.5}
                           />
                         </View>
-                        <View style={styles.skillInfo}>
-                          <Text style={styles.skillName}>
-                            {SKILL_NAMES[skill]}
+                        <Text style={styles.skillName}>
+                          {SKILL_NAMES[skill]}
+                        </Text>
+                        <View style={styles.skillStats}>
+                          <Text style={styles.skillStatsText}>
+                            {stats.count} practices
                           </Text>
-                          <View style={styles.skillStats}>
-                            <Text style={styles.skillStatsText}>
-                              {stats.count} practices
-                            </Text>
-                            <View style={styles.skillStatsDot} />
-                            <Text style={styles.skillStatsText}>
-                              Band {currentBand}
-                            </Text>
-                          </View>
                         </View>
-                        <ArrowRight
-                          color={Colors.gray[400]}
-                          size={20}
-                          strokeWidth={1.5}
-                        />
+                        <View style={styles.skillBandContainer}>
+                          <Text style={styles.skillBandLabel}>Band</Text>
+                          <Text style={styles.skillBandValue}>{currentBand}</Text>
+                        </View>
                       </GlassCard>
                     </TouchableOpacity>
                   );
@@ -364,40 +358,46 @@ const styles = StyleSheet.create({
     fontWeight: "500" as const,
     color: Colors.black,
   },
-  skillsList: {
+  skillsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
     gap: 12,
   },
+  skillCardWrapper: {
+    width: "48%",
+  },
   skillCard: {
-    flexDirection: "row",
     alignItems: "center",
-    paddingVertical: 16,
+    paddingVertical: 24,
     paddingHorizontal: 16,
   },
   skillIconContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
+    width: 64,
+    height: 64,
+    borderRadius: 32,
     backgroundColor: Colors.gray[100],
     alignItems: "center",
     justifyContent: "center",
-    marginRight: 16,
+    marginBottom: 16,
   },
   skillInfo: {
     flex: 1,
   },
   skillName: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: "600" as const,
     color: Colors.black,
-    marginBottom: 6,
+    marginBottom: 8,
+    textAlign: "center",
   },
   skillStats: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 8,
+    justifyContent: "center",
+    marginBottom: 12,
   },
   skillStatsText: {
-    fontSize: 13,
+    fontSize: 12,
     color: Colors.text.secondary,
   },
   skillStatsDot: {
@@ -405,6 +405,25 @@ const styles = StyleSheet.create({
     height: 3,
     borderRadius: 1.5,
     backgroundColor: Colors.text.tertiary,
+  },
+  skillBandContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 12,
+    backgroundColor: Colors.gray[100],
+  },
+  skillBandLabel: {
+    fontSize: 11,
+    fontWeight: "500" as const,
+    color: Colors.text.secondary,
+  },
+  skillBandValue: {
+    fontSize: 14,
+    fontWeight: "700" as const,
+    color: Colors.black,
   },
   ctaButtonContainer: {
     marginHorizontal: 24,
