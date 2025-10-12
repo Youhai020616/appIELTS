@@ -25,7 +25,7 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
   const colorScheme = useColorScheme();
   const isDark = colorScheme === "dark";
   const slideAnim = useRef(new Animated.Value(0)).current;
-  const tabWidth = 100 / state.routes.length;
+  const [containerWidth, setContainerWidth] = React.useState(0);
 
   useEffect(() => {
     Animated.timing(slideAnim, {
@@ -50,9 +50,9 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
   }, [insets.bottom]);
 
   const FrostedBackground = useMemo(() => {
-    if (Platform.OS === "web") {
+    const WebBlurComponent = ({ children }: { children: React.ReactNode }) => {
       const webBlur = Platform.OS === "web" ? ({ backdropFilter: "blur(24px)" } as any) : undefined;
-      return ({ children }: { children: React.ReactNode }) => (
+      return (
         <View
           style={[
             styles.fallbackBlur,
@@ -64,8 +64,10 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
           {children}
         </View>
       );
-    }
-    return ({ children }: { children: React.ReactNode }) => (
+    };
+    WebBlurComponent.displayName = 'WebBlurComponent';
+
+    const NativeBlurComponent = ({ children }: { children: React.ReactNode }) => (
       <BlurView
         intensity={28}
         tint={isDark ? "dark" : "light"}
@@ -74,35 +76,43 @@ function CustomTabBar({ state, descriptors, navigation }: any) {
         {children}
       </BlurView>
     );
+    NativeBlurComponent.displayName = 'NativeBlurComponent';
+
+    return Platform.OS === "web" ? WebBlurComponent : NativeBlurComponent;
   }, [containerHeight, isDark]);
 
   return (
     <View style={[styles.tabBarContainer]} testID="tabbar-container">
       <FrostedBackground>
         <View style={[styles.topDivider, isDark ? styles.topDividerDark : styles.topDividerLight]} />
-        <View style={[styles.tabBar]}>
-          <Animated.View
-            style={[
-              styles.indicator,
-              isDark ? styles.indicatorDark : styles.indicatorLight,
-              {
-                width: `${tabWidth}%`,
-                transform: [
-                  {
-                    translateX: slideAnim.interpolate({
-                      inputRange: [0, state.routes.length - 1],
-                      outputRange: [
-                        0,
-                        (state.routes.length - 1) * (100 / state.routes.length),
-                      ],
-                    }),
-                  },
-                ],
-              },
-            ]}
-          >
-            <View style={styles.indicatorBar} />
-          </Animated.View>
+        <View 
+          style={[styles.tabBar]}
+          onLayout={(e) => setContainerWidth(e.nativeEvent.layout.width)}
+        >
+          {containerWidth > 0 && (
+            <Animated.View
+              style={[
+                styles.indicator,
+                isDark ? styles.indicatorDark : styles.indicatorLight,
+                {
+                  width: containerWidth / state.routes.length,
+                  transform: [
+                    {
+                      translateX: slideAnim.interpolate({
+                        inputRange: [0, state.routes.length - 1],
+                        outputRange: [
+                          0,
+                          (state.routes.length - 1) * (containerWidth / state.routes.length),
+                        ],
+                      }),
+                    },
+                  ],
+                },
+              ]}
+            >
+              <View style={styles.indicatorBar} />
+            </Animated.View>
+          )}
 
           {state.routes.map((route: any, index: number) => {
             const isFocused = state.index === index;
@@ -245,7 +255,7 @@ const styles = StyleSheet.create({
     paddingBottom: 10,
   },
   indicatorBar: {
-    width: "86%",
+    width: "90%",
     height: 3,
     borderRadius: 999,
     backgroundColor: Colors.black,
