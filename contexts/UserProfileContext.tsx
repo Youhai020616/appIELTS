@@ -1,7 +1,7 @@
 import createContextHook from '@nkzw/create-context-hook';
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { IELTSLevel, IELTSBand, SkillType } from '@/constants/ielts';
+import { trpc } from '@/lib/trpc';
 
 export interface UserProfile {
   level: IELTSLevel;
@@ -35,66 +35,92 @@ const DEFAULT_PROFILE: UserProfile = {
   },
 };
 
-const STORAGE_KEY = '@ielts_user_profile';
-const PRACTICE_KEY = '@ielts_practice_records';
+// Simplified user ID for demo - in real app, this would come from auth
+const DEMO_USER_ID = 'user_123';
 
 export const [UserProfileProvider, useUserProfile] = createContextHook(() => {
   const [profile, setProfile] = useState<UserProfile>(DEFAULT_PROFILE);
   const [practiceRecords, setPracticeRecords] = useState<PracticeRecord[]>([]);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+
+  // tRPC Queries
+  const userQuery = trpc.user.getProfile.useQuery({ userId: DEMO_USER_ID });
+  const practiceQuery = trpc.practice.getHistory.useQuery({ userId: DEMO_USER_ID, limit: 50 });
+
+  // tRPC Mutations
+  const updateProfileMutation = trpc.user.createOrUpdateProfile.useMutation();
+  const logPracticeMutation = trpc.practice.logSession.useMutation();
+
+  const isLoading = userQuery.isLoading || practiceQuery.isLoading;
 
   useEffect(() => {
-    loadProfile();
-    loadPracticeRecords();
-  }, []);
+    if (userQuery.data?.user) {
+      const u = userQuery.data.user;
+      const b = userQuery.data.bands;
 
-  const loadProfile = async () => {
-    try {
-      const stored = await AsyncStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        setProfile(JSON.parse(stored));
-      }
-    } catch (error) {
-      console.error('Failed to load profile:', error);
-    } finally {
-      setIsLoading(false);
+      const loadedProfile: UserProfile = {
+        level: (u.level as IELTSLevel) || 'B1',
+        targetBand: (u.targetBand as IELTSBand) || 6.5,
+        examDate: u.examDate || null,
+        dailyMinutes: u.dailyMinutes || 60,
+        weakSkills: u.weakSkills ? JSON.parse(u.weakSkills) : [],
+        currentBands: {
+          listening: (b?.listening as IELTSBand) || 5.5,
+          reading: (b?.reading as IELTSBand) || 5.5,
+          writing: (b?.writing as IELTSBand) || 5.0,
+          speaking: (b?.speaking as IELTSBand) || 5.0,
+        },
+      };
+      setProfile(loadedProfile);
     }
-  };
+  }, [userQuery.data]);
 
-  const loadPracticeRecords = async () => {
-    try {
-      const stored = await AsyncStorage.getItem(PRACTICE_KEY);
-      if (stored) {
-        setPracticeRecords(JSON.parse(stored));
-      }
-    } catch (error) {
-      console.error('Failed to load practice records:', error);
+  useEffect(() => {
+    if (practiceQuery.data) {
+      const records = practiceQuery.data.map(r => ({
+        id: r.id,
+        skillType: r.skillType as SkillType,
+        date: r.date,
+        score: r.score || 0,
+        duration: r.duration,
+        topic: r.notes || '', // Map notes to topic for now
+      }));
+      setPracticeRecords(records);
     }
-  };
+  }, [practiceQuery.data]);
 
   const updateProfile = useCallback(async (updates: Partial<UserProfile>) => {
+    // Optimistic update
     const newProfile = { ...profile, ...updates };
     setProfile(newProfile);
-    try {
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newProfile));
-    } catch (error) {
-      console.error('Failed to save profile:', error);
-    }
-  }, [profile]);
+
+    // Sync to backend
+    updateProfileMutation.mutate({
+      userId: DEMO_USER_ID,
+      name: "User", // Default
+      level: newProfile.level,
+      targetBand: newProfile.targetBand,
+      examDate: newProfile.examDate,
+      dailyMinutes: newProfile.dailyMinutes,
+      weakSkills: newProfile.weakSkills,
+      currentBands: newProfile.currentBands,
+    });
+  }, [profile, updateProfileMutation]);
 
   const addPracticeRecord = useCallback(async (record: Omit<PracticeRecord, 'id'>) => {
-    const newRecord: PracticeRecord = {
-      ...record,
-      id: Date.now().toString(),
-    };
-    const newRecords = [newRecord, ...practiceRecords];
-    setPracticeRecords(newRecords);
-    try {
-      await AsyncStorage.setItem(PRACTICE_KEY, JSON.stringify(newRecords));
-    } catch (error) {
-      console.error('Failed to save practice record:', error);
-    }
-  }, [practiceRecords]);
+    // Sync to backend
+    logPracticeMutation.mutate({
+      userId: DEMO_USER_ID,
+      skillType: record.skillType,
+      duration: record.duration,
+      score: record.score,
+      date: record.date,
+    }, {
+      onSuccess: () => {
+        // Refetch to get updated list
+        practiceQuery.refetch();
+      }
+    });
+  }, [logPracticeMutation, practiceQuery]);
 
   const getRecentPractice = useCallback((days: number = 7): PracticeRecord[] => {
     const cutoff = new Date();
